@@ -12,14 +12,11 @@
     </div>
     <div class="current-description-text-cell">
       <div class="description-info">
-        <span
-          tabindex="0"
-          :aria-label="`${warningTitle}: ${validText} ${input.validIntervalAriaLabel}`">
-          <span
-            class="warning-valid bold-text"
-            aria-hidden="true">
-            {{ warningTitle }} — {{ validText }} {{ input.validInterval }}
-          </span>
+        <span class="warning-valid bold-text" aria-hidden="true">
+          {{ warningTitle }} — {{ validText }} {{ input.validInterval }}
+        </span>
+        <span class="visually-hidden">
+          {{ warningTitle }}: {{ validText }} {{ input.validIntervalAriaLabel }}
         </span>
         <span>
           {{ info }}
@@ -32,9 +29,11 @@
         <div class="description-text">
           {{ description }}
           <a
-            :class="['ext-link', { 'd-none': linkHidden }]"
+            v-if="!linkHidden"
+            class="ext-link"
             :href="`${input.link}`"
             target="_blank"
+            rel="noopener noreferrer"
             >{{ input.linkText }}</a
           >
         </div>

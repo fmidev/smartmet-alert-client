@@ -103,8 +103,7 @@ describe('MapLarge keyboard use', () => {
 
     await region.trigger('keydown', { key: 'Enter' })
     await nextTick()
-    const tooltip = wrapper.find('#fmi-warnings-region-tooltip')
-    expect(tooltip.classes()).not.toContain('d-none')
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
     const dialog = wrapper.find('[role="dialog"]')
     expect(dialog.attributes('aria-label')).toBe('Uusimaa')
     const closer = wrapper.find('#day-map-large-base-popup-closer')
@@ -113,9 +112,7 @@ describe('MapLarge keyboard use', () => {
 
     await closer.trigger('keydown', { key: 'Escape' })
     await nextTick()
-    expect(wrapper.find('#fmi-warnings-region-tooltip').classes()).toContain(
-      'd-none'
-    )
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
     expect(document.activeElement).toBe(region.element)
   })
 
@@ -125,15 +122,11 @@ describe('MapLarge keyboard use', () => {
     const region = wrapper.findAll('path.region-path')[0]!
     await region.trigger('keydown', { key: ' ' })
     await nextTick()
-    expect(
-      wrapper.find('#fmi-warnings-region-tooltip').classes()
-    ).not.toContain('d-none')
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
 
     await wrapper.find('#day-map-large-base-popup-closer').trigger('click')
     await nextTick()
-    expect(wrapper.find('#fmi-warnings-region-tooltip').classes()).toContain(
-      'd-none'
-    )
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
   })
 
   it('still opens the popup with a mouse click', async () => {
@@ -141,8 +134,6 @@ describe('MapLarge keyboard use', () => {
     await nextTick()
     const region = wrapper.findAll('path.region-path')[0]!
     await region.trigger('click', { clientX: 100, clientY: 100 })
-    expect(
-      wrapper.find('#fmi-warnings-region-tooltip').classes()
-    ).not.toContain('d-none')
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
   })
 })

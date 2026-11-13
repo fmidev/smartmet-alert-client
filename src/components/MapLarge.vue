@@ -21,7 +21,7 @@
         stroke-linejoin="round"
         style="max-height: 550px"
         aria-labelledby="finland-large-title"
-        role="img">
+        role="group">
         <title id="finland-large-title">{{ mapText }}</title>
         <g v-if="!loading">
           <path
@@ -238,9 +238,10 @@
         @keydown.down="moveSouth" />
       <div id="fmi-warnings-region-tooltip-reference" :style="tooltipStyle">
         <div
+          v-if="showTooltip"
           id="fmi-warnings-region-tooltip"
           class="tooltip b-tooltip bs-tooltip-top"
-          :class="[showTooltip ? '' : 'd-none', theme]">
+          :class="theme">
           <div class="arrow" style="left: 0" />
           <div
             id="day-map-large-base-popup"
@@ -500,7 +501,6 @@ export default defineComponent({
       updatedTime: '' as string,
       dataProviderFirst: '' as string,
       dataProviderSecond: '' as string,
-      mapText: '' as string,
       actionStarted: false as boolean,
       dragging: false as boolean,
       showTooltip: false as boolean,
@@ -545,6 +545,9 @@ export default defineComponent({
     },
     closeText(): string {
       return this.t('close')
+    },
+    mapText(): string {
+      return this.t('mapAriaLabel')
     },
     tooltipStyle(): string {
       return `left: ${this.tooltipX}px; top: ${this.tooltipY}px`

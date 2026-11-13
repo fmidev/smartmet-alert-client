@@ -312,8 +312,7 @@ describe('DescriptionWarning.vue', () => {
         },
       })
 
-      const link = wrapper.find('.ext-link')
-      expect(link.classes()).toContain('d-none')
+      expect(wrapper.find('.ext-link').exists()).toBe(false)
     })
   })
 

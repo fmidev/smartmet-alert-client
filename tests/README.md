@@ -55,6 +55,7 @@ tests/
 │   ├── warning-flow.spec.ts               # Warning data processing end to end
 │   ├── map-snapshots.spec.ts              # Map SVG snapshots
 │   ├── map-snapshots.matrix.spec.ts       # Map SVG snapshots across scenario matrix
+│   ├── accessibility.spec.ts              # axe-core checks of the rendered client
 │   ├── mapSnapshotHelpers.ts
 │   └── __snapshots__/
 ├── fixtures/
@@ -86,6 +87,7 @@ Each component in `src/components` has its own spec covering mounting, props, co
 
 - `warning-flow.spec.ts` - complete warning processing: weather and flood parsing, legend ordering, regions and hierarchy, coverage, multi-language, HTML decoding, time intervals, per-day severity
 - `map-snapshots*.spec.ts` - rendered map SVG compared against stored snapshots for the scenarios in `fixtures/scenarios`
+- `accessibility.spec.ts` - the whole client rendered with real warning data and checked with [axe-core](https://github.com/dequelabs/axe-core) against the WCAG 2.1 A and AA rules, in every language, in the dark theme, while loading, and with a region and the map popup opened. The checks that need a layout (contrast) cannot run in jsdom; the contrasts of the warning level colours are checked in `unit/scss/contrast.spec.ts`. Keyboard use of the map is covered by `unit/components/MapLargeKeyboard.spec.ts`.
 
 ## Fixtures
 
