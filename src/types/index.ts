@@ -19,10 +19,7 @@ export interface LocalizedText {
 // ============================================================================
 
 export type Theme =
-  | 'light-theme'
-  | 'dark-theme'
-  | 'light-gray-theme'
-  | 'dark-gray-theme'
+  'light-theme' | 'dark-theme' | 'light-gray-theme' | 'dark-gray-theme'
 
 export interface ThemeColors {
   sea: string
@@ -489,17 +486,6 @@ export const FLOOD_LEVELS = {
   extreme: 4,
 } as const
 export type FloodLevel = keyof typeof FLOOD_LEVELS
-
-// ============================================================================
-// Key Codes (for keyboard navigation)
-// ============================================================================
-
-export const KEY_CODES = {
-  END: 35,
-  HOME: 36,
-  LEFT: 37,
-  RIGHT: 39,
-} as const
 
 // ============================================================================
 // Global declarations

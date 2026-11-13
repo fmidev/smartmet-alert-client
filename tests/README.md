@@ -40,7 +40,6 @@ tests/
 │   ├── composables/            # Tests for src/composables
 │   │   ├── useConfig.spec.ts
 │   │   ├── useI18n.spec.ts
-│   │   ├── useKeyCodes.spec.ts
 │   │   ├── useUtils.spec.ts
 │   │   ├── useMapPaths.snapshot.spec.ts
 │   │   └── useWarningsProcessor.snapshot.spec.ts
@@ -76,7 +75,6 @@ tests/
 - `useUtils` - string/time helpers, warning creation (weather and flood), validation, day creation, severity and legend calculation
 - `useI18n` - translation lookup in fi/sv/en, HTML sanitization, handling of unknown keys
 - `useConfig` - configuration constants, warning types, region IDs, geometry structure, colors, warning icons
-- `useKeyCodes` - key code definitions
 - `useMapPaths` and `useWarningsProcessor` - snapshot tests of generated map paths and processed warnings
 
 ### Components (`unit/components`)

@@ -7,10 +7,10 @@
       :theme="theme"
       @theme-changed="onThemeChanged" />
     <div class="row symbol-list-header-row">
-      <nav class="symbol-list-header bold-text">
+      <h3 class="symbol-list-header bold-text">
         {{ warningSymbolsText }}
         <br v-if="input.length > 0" class="symbol-list-header-line-break" />
-      </nav>
+      </h3>
     </div>
     <CollapsiblePanel
       :visible="visible"
@@ -156,13 +156,17 @@ div.symbol-list-header-row {
   }
 }
 
-nav.symbol-list-header {
+h3.symbol-list-header {
+  font-family: $font-family;
+  font-size: $font-size;
+  line-height: inherit;
+  margin: 0;
   padding-left: 0;
   text-align: left;
 }
 
 @media (max-width: 767px) {
-  nav.symbol-list-header {
+  h3.symbol-list-header {
     margin-top: 15px;
     margin-bottom: 5px;
   }

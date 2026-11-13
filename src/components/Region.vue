@@ -28,7 +28,6 @@
     :id="`accordion-section-${code}`"
     role="region"
     :aria-labelledby="`accordion-${code}`"
-    :aria-expanded="open"
     class="accordion-panel"
     :hidden="open ? undefined : ''">
     <div v-if="opened" class="current-description">
@@ -149,14 +148,6 @@ const reducedWarnings = computed<Warning[]>(() => {
   )
 })
 
-const ariaButton = computed<string>(() => {
-  return `${
-    open.value
-      ? t('infoButtonAriaLabelCloseRegion')
-      : t('infoButtonAriaLabelShowRegion')
-  } ${regionName.value} ${t('infoButtonAriaLabelValidWarnings')}`
-})
-
 const ariaInfo = computed<string[]>(() => {
   return reducedWarnings.value.map(
     (warning, index) =>
@@ -164,6 +155,16 @@ const ariaInfo = computed<string[]>(() => {
         `warningLevel${warning.severity}`
       )}.`
   )
+})
+
+// The label replaces the content of the button, so the warnings of the region
+// are told in it: otherwise they are heard only after opening the region
+const ariaButton = computed<string>(() => {
+  return `${
+    open.value
+      ? t('infoButtonAriaLabelCloseRegion')
+      : t('infoButtonAriaLabelShowRegion')
+  } ${regionName.value}${t('infoButtonAriaLabelValidWarnings')} ${ariaInfo.value.join('')}`.trim()
 })
 
 // ============================================================================

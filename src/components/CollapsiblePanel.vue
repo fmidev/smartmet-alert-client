@@ -278,4 +278,11 @@ button.panel-toggle {
   max-height: 0;
   opacity: 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse-enter-active,
+  .collapse-leave-active {
+    transition: none;
+  }
+}
 </style>

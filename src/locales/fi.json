@@ -183,6 +183,7 @@
   "zoomIn": "Lähennä",
   "zoomOut": "Loitonna",
   "moveMap": "Siirrä karttaa nuolinäppäimillä",
+  "opensInNewTab": "avautuu uuteen välilehteen",
   "close": "Sulje",
   "loading": "Ladataan varoituksia",
   "mapAriaLabel": "Zoomattava kartta",

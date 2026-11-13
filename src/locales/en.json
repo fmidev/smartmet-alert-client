@@ -183,6 +183,7 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "moveMap": "Use the arrow keys to move the map",
+  "opensInNewTab": "opens in a new tab",
   "close": "Close",
   "loading": "Loading warnings",
   "mapAriaLabel": "Magnifiable map",

@@ -24,7 +24,10 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="supported-browsers">
-                {{ supportedBrowsers }}</a
+                {{ supportedBrowsers
+                }}<span class="visually-hidden">
+                  ({{ opensInNewTabText }})</span
+                ></a
               >
             </div>
             <div v-if="regionListEnabled">
@@ -253,8 +256,7 @@ const toContentText = computed(() => {
       (regionType) =>
         ((
           regions.value?.[selectedDay.value] as
-            | Record<string, unknown[]>
-            | undefined
+            Record<string, unknown[]> | undefined
         )?.[regionType]?.length ?? 0) > 0
     )
   ) {
@@ -269,8 +271,7 @@ const toContentId = computed(() => {
       (regionType) =>
         ((
           regions.value?.[selectedDay.value] as
-            | Record<string, unknown[]>
-            | undefined
+            Record<string, unknown[]> | undefined
         )?.[regionType]?.length ?? 0) > 0
     )
   ) {
@@ -278,6 +279,8 @@ const toContentId = computed(() => {
   }
   return '#fmi-warnings-end-of-regions'
 })
+
+const opensInNewTabText = computed(() => t('opensInNewTab'))
 
 const validWarningsText = computed(() =>
   legend.value.length > 0 ? t('validWarnings') : t('noWarnings')

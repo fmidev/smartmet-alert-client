@@ -73,7 +73,6 @@ import {
 } from 'vue'
 import { dayAriaLabel } from '@/composables/useDayAriaLabel'
 import { useI18n } from '@/composables/useI18n'
-import { useKeyCodes } from '@/composables/useKeyCodes'
 import {
   NARROW_SCREEN_BREAKPOINT,
   NUMBER_OF_DAYS,
@@ -130,8 +129,6 @@ const emit = defineEmits<{
 // Composables
 // ============================================================================
 
-const { KEY_CODE_LEFT, KEY_CODE_RIGHT, KEY_CODE_HOME, KEY_CODE_END } =
-  useKeyCodes()
 const { t } = useI18n(toRef(() => props.language))
 
 // ============================================================================
@@ -202,20 +199,20 @@ const fitDateLabels = (): void => {
 }
 
 const switchDay = (event: KeyboardEvent): void => {
-  switch (event.keyCode) {
-    case KEY_CODE_LEFT:
+  switch (event.key) {
+    case 'ArrowLeft':
       day.value = Math.max(day.value - 1, 0)
       event.preventDefault()
       break
-    case KEY_CODE_RIGHT:
+    case 'ArrowRight':
       day.value = Math.min(day.value + 1, 4)
       event.preventDefault()
       break
-    case KEY_CODE_HOME:
+    case 'Home':
       day.value = 0
       event.preventDefault()
       break
-    case KEY_CODE_END:
+    case 'End':
       day.value = 4
       event.preventDefault()
       break

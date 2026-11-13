@@ -187,6 +187,12 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .spinner-border {
+      animation-duration: 1.5s;
+    }
+  }
+
   .text-center {
     text-align: center !important;
   }

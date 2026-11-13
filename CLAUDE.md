@@ -30,7 +30,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `useConfig` — constants: warning types, colors, region IDs, coverage criteria, geometry data access
 - `useWarningsProcessor` — the heaviest logic: parses the WFS/XML response (`@xmldom/xmldom` + `xpath`) into per-day, per-region warnings
 - `useMapPaths` — turns region geometries (`src/data/geometries.json`, keyed by `geometryId` then region) into SVG paths, using `flatbush` for spatial lookups
-- `useUtils`, `useI18n` (locales in `src/locales/{fi,sv,en}.json`), `useFields`, `useKeyCodes`
+- `useUtils`, `useI18n` (locales in `src/locales/{fi,sv,en}.json`), `useFields`, `useDayAriaLabel`
 
 **Styling.** SCSS in `src/scss` with themes (`light`, `dark`, `light-gray`, `dark-gray`). The web component build prefixes CSS (`postcss-prefixwrap`) so it doesn't leak into host pages.
 

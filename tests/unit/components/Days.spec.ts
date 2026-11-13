@@ -370,7 +370,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 37,
+        key: 'ArrowLeft',
         preventDefault: vi.fn(),
       }
 
@@ -395,7 +395,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 39,
+        key: 'ArrowRight',
         preventDefault: vi.fn(),
       }
 
@@ -420,7 +420,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 36,
+        key: 'Home',
         preventDefault: vi.fn(),
       }
 
@@ -445,7 +445,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 35,
+        key: 'End',
         preventDefault: vi.fn(),
       }
 
@@ -470,7 +470,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 37,
+        key: 'ArrowLeft',
         preventDefault: vi.fn(),
       }
 
@@ -494,7 +494,7 @@ describe('Days.vue', () => {
       }))
 
       const event = {
-        keyCode: 39,
+        key: 'ArrowRight',
         preventDefault: vi.fn(),
       }
 

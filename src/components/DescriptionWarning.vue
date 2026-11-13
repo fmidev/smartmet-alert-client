@@ -2,8 +2,7 @@
   <div class="current-description-row" :class="theme">
     <div class="current-description-image-cell" aria-hidden="true">
       <div
-        :class="`current-description-image warning-image symbol-image transform-rotate-${rotation} level-${input.severity} ${typeClass}`"
-        :aria-label="`${warningLevel} ${warningTitle.toLowerCase()}${warningDetails}`">
+        :class="`current-description-image warning-image symbol-image transform-rotate-${rotation} level-${input.severity} ${typeClass}`">
         <span
           :class="`symbol-text transform-rotate-${invertedRotation} region-warning-symbol-text`"
           >{{ input.text }}</span
@@ -16,7 +15,9 @@
           {{ warningTitle }} — {{ validText }} {{ input.validInterval }}
         </span>
         <span class="visually-hidden">
-          {{ warningTitle }}: {{ validText }} {{ input.validIntervalAriaLabel }}
+          {{ warningLevel }} {{ warningTitle.toLowerCase()
+          }}{{ warningDetails }}: {{ validText }}
+          {{ input.validIntervalAriaLabel }}
         </span>
         <span>
           {{ info }}
@@ -34,7 +35,8 @@
             :href="`${input.link}`"
             target="_blank"
             rel="noopener noreferrer"
-            >{{ input.linkText }}</a
+            >{{ input.linkText
+            }}<span class="visually-hidden"> ({{ opensInNewTabText }})</span></a
           >
         </div>
       </div>
@@ -102,6 +104,8 @@ const info = computed((): string => {
 const validText = computed((): string => {
   return t('valid')
 })
+
+const opensInNewTabText = computed((): string => t('opensInNewTab'))
 
 const linkHidden = computed((): boolean => {
   return props.input.link == null || props.input.link.length === 0
