@@ -2,6 +2,7 @@
   <div :id="`day-map-small-${index}`" class="map-small">
     <svg
       class="finland-small"
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       version="1.2"
       baseProfile="tiny"

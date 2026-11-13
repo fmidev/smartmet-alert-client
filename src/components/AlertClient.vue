@@ -37,7 +37,6 @@
                 @click="toContentClicked"
                 >{{ toContentText }}</a
               >
-              <div v-else :aria-label="noWarningsText"></div>
             </div>
             <Days
               :input="days"
@@ -279,8 +278,6 @@ const toContentId = computed(() => {
   }
   return '#fmi-warnings-end-of-regions'
 })
-
-const noWarningsText = computed(() => t('noWarnings'))
 
 const validWarningsText = computed(() =>
   legend.value.length > 0 ? t('validWarnings') : t('noWarnings')

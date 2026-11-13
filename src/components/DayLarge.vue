@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="map-container">
-      <div class="warning-map-status" aria-hidden="true">
+      <div class="warning-map-status">
         <p>
           <span class="bold-text">{{ warningsTitle }}</span
           ><br />
@@ -26,7 +26,7 @@
         :spinner-enabled="spinnerEnabled"
         @loaded="onLoaded" />
     </div>
-    <div class="data-providers noselect" aria-hidden="true">
+    <div class="data-providers noselect">
       <span>{{ dataProviderFirst }}</span>
       <br />
       <span>{{ dataProviderSecond }}</span>

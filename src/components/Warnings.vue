@@ -35,6 +35,7 @@
         <div class="symbol-list-cell symbol-list-cell-image">
           <div
             class="gray several symbol-list-image-column symbol-list-image warning-image"
+            role="img"
             aria-labelledby="symbol-list-several-warnings-text"></div>
         </div>
         <div class="symbol-list-cell symbol-list-cell-text">
@@ -51,6 +52,7 @@
         <div class="symbol-list-cell symbol-list-cell-image">
           <div
             class="level-1 symbol-list-image-column symbol-list-image warning-image"
+            role="img"
             aria-labelledby="symbol-list-warning-level-1-text"></div>
         </div>
         <div class="symbol-list-cell symbol-list-cell-text">
@@ -67,6 +69,7 @@
         <div class="symbol-list-cell symbol-list-cell-image">
           <div
             class="level-2 symbol-list-image-column symbol-list-image warning-image"
+            role="img"
             aria-labelledby="symbol-list-warning-level-2-text"></div>
         </div>
         <div class="symbol-list-cell symbol-list-cell-text">
@@ -83,6 +86,7 @@
         <div class="symbol-list-cell symbol-list-cell-image">
           <div
             class="level-3 symbol-list-image-column symbol-list-image warning-image"
+            role="img"
             aria-labelledby="symbol-list-warning-level-3-text"></div>
         </div>
         <div class="symbol-list-cell symbol-list-cell-text">
@@ -99,6 +103,7 @@
         <div class="symbol-list-cell symbol-list-cell-image">
           <div
             class="level-4 symbol-list-image-column symbol-list-image warning-image"
+            role="img"
             aria-labelledby="symbol-list-warning-level-4-text"></div>
         </div>
         <div class="symbol-list-cell symbol-list-cell-text">

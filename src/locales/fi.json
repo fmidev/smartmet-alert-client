@@ -183,6 +183,7 @@
   "zoomIn": "Lähennä",
   "zoomOut": "Loitonna",
   "moveMap": "Siirrä karttaa nuolinäppäimillä",
+  "loading": "Ladataan varoituksia",
   "mapAriaLabel": "Zoomattava kartta",
   "toContent": "Siirry tekstimuotoisiin varoituksiin",
   "warningsInAreasStart": "Varoituksia",

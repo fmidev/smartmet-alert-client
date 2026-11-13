@@ -2,7 +2,7 @@
   <div class="map-large focus-ring" :class="theme" tabindex="0">
     <div v-if="spinnerEnabled && loading" class="spinner-container text-center">
       <div class="spinner-border" role="status">
-        <span class="visually-hidden"></span>
+        <span class="visually-hidden">{{ loadingText }}</span>
       </div>
     </div>
     <div ref="dayMapLarge" class="day-map-large">
@@ -508,6 +508,9 @@ export default defineComponent({
     },
     moveText(): string {
       return this.t('moveMap')
+    },
+    loadingText(): string {
+      return this.t('loading')
     },
     tooltipStyle(): string {
       return `left: ${this.tooltipX}px; top: ${this.tooltipY}px`

@@ -183,6 +183,7 @@
   "zoomIn": "Zooma in",
   "zoomOut": "Zooma ut",
   "moveMap": "Använd piltangenterna för att flytta kartan",
+  "loading": "Laddar varningar",
   "mapAriaLabel": "Förstorande karta",
   "toContent": "Gå till varningar i text format",
   "warningsInAreasStart": "Varningar",

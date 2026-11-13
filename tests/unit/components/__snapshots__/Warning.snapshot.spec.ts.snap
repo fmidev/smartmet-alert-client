@@ -3,7 +3,7 @@
 exports[`Warning.vue Snapshots > Hideable prop snapshots > should render with hideable false correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -21,7 +21,7 @@ exports[`Warning.vue Snapshots > Hideable prop snapshots > should render with hi
 exports[`Warning.vue Snapshots > Hideable prop snapshots > should render with hideable true correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -39,7 +39,7 @@ exports[`Warning.vue Snapshots > Hideable prop snapshots > should render with hi
 exports[`Warning.vue Snapshots > Language snapshots > should render in English correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Dangerous wind warning for land areas"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Dangerous wind warning for land areas"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -57,7 +57,7 @@ exports[`Warning.vue Snapshots > Language snapshots > should render in English c
 exports[`Warning.vue Snapshots > Language snapshots > should render in Finnish correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -75,7 +75,7 @@ exports[`Warning.vue Snapshots > Language snapshots > should render in Finnish c
 exports[`Warning.vue Snapshots > Language snapshots > should render in Swedish correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Farlig vindvarning för landområden"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Farlig vindvarning för landområden"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -93,7 +93,7 @@ exports[`Warning.vue Snapshots > Language snapshots > should render in Swedish c
 exports[`Warning.vue Snapshots > Severity level snapshots > should render severity level 2 correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-2 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Mahdollisesti vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-2 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Mahdollisesti vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -111,7 +111,7 @@ exports[`Warning.vue Snapshots > Severity level snapshots > should render severi
 exports[`Warning.vue Snapshots > Severity level snapshots > should render severity level 3 correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -129,7 +129,7 @@ exports[`Warning.vue Snapshots > Severity level snapshots > should render severi
 exports[`Warning.vue Snapshots > Severity level snapshots > should render severity level 4 correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-4 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Hyvin vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-4 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Hyvin vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -147,7 +147,7 @@ exports[`Warning.vue Snapshots > Severity level snapshots > should render severi
 exports[`Warning.vue Snapshots > Theme snapshots > should render with dark theme correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table dark-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -165,7 +165,7 @@ exports[`Warning.vue Snapshots > Theme snapshots > should render with dark theme
 exports[`Warning.vue Snapshots > Theme snapshots > should render with dark-gray theme correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table dark-gray-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -183,7 +183,7 @@ exports[`Warning.vue Snapshots > Theme snapshots > should render with dark-gray 
 exports[`Warning.vue Snapshots > Theme snapshots > should render with light theme correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -201,7 +201,7 @@ exports[`Warning.vue Snapshots > Theme snapshots > should render with light them
 exports[`Warning.vue Snapshots > Theme snapshots > should render with light-gray theme correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-gray-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -219,7 +219,7 @@ exports[`Warning.vue Snapshots > Theme snapshots > should render with light-gray
 exports[`Warning.vue Snapshots > Visibility state snapshots > should render hidden warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -237,7 +237,7 @@ exports[`Warning.vue Snapshots > Visibility state snapshots > should render hidd
 exports[`Warning.vue Snapshots > Visibility state snapshots > should render visible warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -255,7 +255,7 @@ exports[`Warning.vue Snapshots > Visibility state snapshots > should render visi
 exports[`Warning.vue Snapshots > Warning type snapshots > should render cold weather warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 cold-weather symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen pakkasvaroitus"></div>
+    <div data-v-bd8e0e21="" class="level-3 cold-weather symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen pakkasvaroitus"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -273,7 +273,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render cold wea
 exports[`Warning.vue Snapshots > Warning type snapshots > should render flood level warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 flood-level symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tulvavaroitus"></div>
+    <div data-v-bd8e0e21="" class="level-3 flood-level symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tulvavaroitus"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -291,7 +291,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render flood le
 exports[`Warning.vue Snapshots > Warning type snapshots > should render forest fire weather warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 forest-fire-weather symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen maastopalovaroitus"></div>
+    <div data-v-bd8e0e21="" class="level-3 forest-fire-weather symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen maastopalovaroitus"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -309,7 +309,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render forest f
 exports[`Warning.vue Snapshots > Warning type snapshots > should render hot weather warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-2 hot-weather symbol-list-image-column symbol-list-image warning-image" aria-label="Mahdollisesti vaarallinen hellevaroitus"></div>
+    <div data-v-bd8e0e21="" class="level-2 hot-weather symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Mahdollisesti vaarallinen hellevaroitus"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -327,7 +327,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render hot weat
 exports[`Warning.vue Snapshots > Warning type snapshots > should render pedestrian safety warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-2 pedestrian-safety symbol-list-image-column symbol-list-image warning-image" aria-label="Mahdollisesti vaarallinen jalankulkusää"></div>
+    <div data-v-bd8e0e21="" class="level-2 pedestrian-safety symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Mahdollisesti vaarallinen jalankulkusää"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -345,7 +345,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render pedestri
 exports[`Warning.vue Snapshots > Warning type snapshots > should render rain warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-2 rain symbol-list-image-column symbol-list-image warning-image" aria-label="Mahdollisesti vaarallinen sadevaroitus"></div>
+    <div data-v-bd8e0e21="" class="level-2 rain symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Mahdollisesti vaarallinen sadevaroitus"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -363,7 +363,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render rain war
 exports[`Warning.vue Snapshots > Warning type snapshots > should render sea wind warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 sea-wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus merelle"></div>
+    <div data-v-bd8e0e21="" class="level-3 sea-wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus merelle"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -381,7 +381,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render sea wind
 exports[`Warning.vue Snapshots > Warning type snapshots > should render thunderstorm warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-4 thunder-storm symbol-list-image-column symbol-list-image warning-image" aria-label="Hyvin vaarallinen raju ukonilma"></div>
+    <div data-v-bd8e0e21="" class="level-4 thunder-storm symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Hyvin vaarallinen raju ukonilma"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -399,7 +399,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render thunders
 exports[`Warning.vue Snapshots > Warning type snapshots > should render traffic weather warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-2 traffic-weather symbol-list-image-column symbol-list-image warning-image" aria-label="Mahdollisesti vaarallinen liikennesää"></div>
+    <div data-v-bd8e0e21="" class="level-2 traffic-weather symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Mahdollisesti vaarallinen liikennesää"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">
@@ -417,7 +417,7 @@ exports[`Warning.vue Snapshots > Warning type snapshots > should render traffic 
 exports[`Warning.vue Snapshots > Warning type snapshots > should render wind warning correctly 1`] = `
 "<div data-v-bd8e0e21="" class="symbol-list-table light-theme">
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-image">
-    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
+    <div data-v-bd8e0e21="" class="level-3 wind symbol-list-image-column symbol-list-image warning-image" role="img" aria-label="Vaarallinen tuulivaroitus maa‑alueille"></div>
   </div>
   <div data-v-bd8e0e21="" class="symbol-list-cell symbol-list-cell-text">
     <div data-v-bd8e0e21="" class="symbol-list-text-select">

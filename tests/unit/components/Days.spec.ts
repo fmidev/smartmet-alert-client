@@ -313,6 +313,32 @@ describe('Days.vue', () => {
     })
   })
 
+  describe('Accessible names of the tabs', () => {
+    it('should name each tab button with the date and the numbers of areas', () => {
+      wrapper = mount(Days, {
+        props: {
+          input: mockDaysInput.map((day, i) => ({
+            ...day,
+            weekdayName: ['to', 'pe', 'la', 'su', 'ma'][i]!,
+          })),
+          regions: [
+            { land: [{ key: 'a' }, { key: 'b' }], sea: [{ key: 'c' }] },
+            ...mockRegions.slice(1),
+          ] as unknown as DayRegions[],
+          geometryId: 2021,
+          language: 'fi' as Language,
+        },
+      })
+
+      const buttons = wrapper.findAll('button[role="tab"]')
+      expect(buttons).toHaveLength(5)
+      expect(buttons[0]!.attributes('aria-label')).toBe(
+        'Torstai 31. lokakuuta: varoituksia voimassa kahdella maa-alueella ja yhdellä merialueella.'
+      )
+      expect(buttons[2]!.attributes('aria-label')).toContain('Lauantai 2.')
+    })
+  })
+
   describe('Additional keyboard navigation', () => {
     it('should have switchDay method', () => {
       wrapper = mount(Days, {

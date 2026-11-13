@@ -139,19 +139,6 @@ describe('DaySmall.vue', () => {
       })
     })
 
-    it('should compute ariaLabel', () => {
-      wrapper = mount(DaySmall, {
-        props: {
-          index: 0,
-          input: mockDay,
-          regions: mockRegions,
-          language: 'fi' as Language,
-        },
-      })
-
-      expect(typeof (wrapper.vm as ComponentInstance).ariaLabel).toBe('string')
-    })
-
     it('should return empty date when input is missing date parts', () => {
       wrapper = mount(DaySmall, {
         props: {
@@ -334,7 +321,7 @@ describe('DaySmall.vue', () => {
   })
 
   describe('Accessibility', () => {
-    it('should have aria-label on main element', () => {
+    it('should not name the cell itself: the tab button is named', () => {
       wrapper = mount(DaySmall, {
         props: {
           index: 0,
@@ -346,7 +333,20 @@ describe('DaySmall.vue', () => {
 
       expect(
         wrapper.find('.date-selector-cell').attributes('aria-label')
-      ).toBeDefined()
+      ).toBeUndefined()
+    })
+
+    it('should hide the decorative small map from screen readers', () => {
+      wrapper = mount(DaySmall, {
+        props: {
+          index: 0,
+          input: mockDay,
+          regions: mockRegions,
+          language: 'fi' as Language,
+        },
+      })
+
+      expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true')
     })
   })
 })

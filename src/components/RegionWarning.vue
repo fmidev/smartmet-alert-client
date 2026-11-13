@@ -9,6 +9,7 @@
       `level-${input.severity}`,
       `${typeClass}`,
     ]"
+    role="img"
     :aria-label="`${warningLevel} ${warningTypeText}${warningDetails}`">
     <span
       aria-hidden="true"

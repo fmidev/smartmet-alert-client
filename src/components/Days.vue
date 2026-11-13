@@ -15,6 +15,7 @@
               type="button"
               role="tab"
               :aria-selected="i === day"
+              :aria-label="dayAriaLabel(input[i], regions?.[i], t)"
               @click="day = i">
               <DaySmall
                 :index="i"
@@ -63,12 +64,15 @@
 import {
   ref,
   computed,
+  toRef,
   watch,
   onMounted,
   onBeforeUnmount,
   onUpdated,
   getCurrentInstance,
 } from 'vue'
+import { dayAriaLabel } from '@/composables/useDayAriaLabel'
+import { useI18n } from '@/composables/useI18n'
 import { useKeyCodes } from '@/composables/useKeyCodes'
 import {
   NARROW_SCREEN_BREAKPOINT,
@@ -128,6 +132,7 @@ const emit = defineEmits<{
 
 const { KEY_CODE_LEFT, KEY_CODE_RIGHT, KEY_CODE_HOME, KEY_CODE_END } =
   useKeyCodes()
+const { t } = useI18n(toRef(() => props.language))
 
 // ============================================================================
 // State
@@ -341,10 +346,10 @@ div#fmi-warnings-date-selector.tabs {
 }
 
 :deep(
-    div.fmi-warnings-date-wrapper
-      > ul.nav.nav-tabs.fmi-warnings-date-nav
-      > li.nav-item
-  ) {
+  div.fmi-warnings-date-wrapper
+    > ul.nav.nav-tabs.fmi-warnings-date-nav
+    > li.nav-item
+) {
   flex: 1;
   margin: 0;
 }
