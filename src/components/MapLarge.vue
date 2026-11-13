@@ -1,5 +1,10 @@
 <template>
-  <div class="map-large focus-ring" :class="theme" tabindex="0">
+  <div
+    class="map-large focus-ring"
+    :class="theme"
+    tabindex="0"
+    :aria-label="mapText"
+    @keydown="onMapKeydown">
     <div v-if="spinnerEnabled && loading" class="spinner-container text-center">
       <div class="spinner-border" role="status">
         <span class="visually-hidden">{{ loadingText }}</span>
@@ -33,6 +38,9 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
+            role="button"
+            tabindex="-1"
+            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
             @click="regionClicked" />
           <path
             v-for="path in seaBorders"
@@ -57,6 +65,9 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
+            role="button"
+            tabindex="-1"
+            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
             @click="regionClicked" />
           <path
             v-for="path in yellowPaths"
@@ -70,6 +81,9 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
+            role="button"
+            tabindex="-1"
+            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
             @click="regionClicked" />
           <path
             v-for="coverage in yellowCoverages"
@@ -92,6 +106,9 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
+            role="button"
+            tabindex="-1"
+            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
             @click="regionClicked" />
           <path
             v-for="coverage in orangeCoverages"
@@ -114,6 +131,9 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
+            role="button"
+            tabindex="-1"
+            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
             @click="regionClicked" />
           <path
             v-for="coverage in redCoverages"
@@ -222,12 +242,22 @@
           class="tooltip b-tooltip bs-tooltip-top"
           :class="[showTooltip ? '' : 'd-none', theme]">
           <div class="arrow" style="left: 0" />
-          <div id="day-map-large-base-popup" class="fmi-warnings-popup">
+          <div
+            id="day-map-large-base-popup"
+            class="fmi-warnings-popup"
+            role="dialog"
+            :aria-label="regionTitle">
             <button
               id="day-map-large-base-popup-closer"
-              :class="['fmi-warnings-popup-closer', `shadow-${popupLevel}`]"
-              href="#"
-              @mousedown="closeTooltip"></button>
+              ref="popupCloser"
+              type="button"
+              :class="[
+                'fmi-warnings-popup-closer',
+                'focus-ring',
+                `shadow-${popupLevel}`,
+              ]"
+              :aria-label="closeText"
+              @click="closeTooltip"></button>
             <div id="day-map-large-base-popup-content">
               <div class="region-popup">
                 <div :class="['region-popup-header', `${popupLevel}`]">
@@ -483,6 +513,7 @@ export default defineComponent({
       popupRegion: {} as Partial<RegionGeometry>,
       popupLevel: '' as string,
       popupWarnings: [] as PopupWarning[],
+      popupOpener: null as SVGPathElement | null,
       strokeOpacity: '0.5' as string,
       panzoom: null as PanzoomObject | null,
     }
@@ -511,6 +542,9 @@ export default defineComponent({
     },
     loadingText(): string {
       return this.t('loading')
+    },
+    closeText(): string {
+      return this.t('close')
     },
     tooltipStyle(): string {
       return `left: ${this.tooltipX}px; top: ${this.tooltipY}px`
@@ -607,8 +641,7 @@ export default defineComponent({
               }
             )
           const regionGeom = geometriesData[this.geometryId]?.[regionId] as
-            | RegionGeometry
-            | undefined
+            RegionGeometry | undefined
           if (!regionGeom) return
           const lastIconWidth = iconSizes[iconSizes.length - 1]?.[0] ?? 0
           let offsetX =
@@ -857,6 +890,14 @@ export default defineComponent({
     },
   },
   watch: {
+    showTooltip(shown: boolean): void {
+      if (shown) return
+      const closer = this.$refs.popupCloser as HTMLButtonElement | undefined
+      if (closer && document.activeElement === closer) {
+        this.popupOpener?.focus()
+      }
+      this.popupOpener = null
+    },
     scale(): void {
       if (this.panzoom != null) {
         if (this.scale === 1) {
@@ -953,8 +994,85 @@ export default defineComponent({
   methods: {
     regionClicked(event: MouseEvent): void {
       const target = event.target as SVGPathElement
+      this.openRegionPopup(target, event.clientX, event.clientY)
+    },
+    /**
+     * Accessible name of a region of the map
+     */
+    regionLabel(regionId?: string, severity?: number | string): string {
+      const geometriesData = this.geometries as Record<
+        string,
+        Record<string, RegionGeometry>
+      >
+      const name = this.t(
+        geometriesData[this.geometryId]?.[regionId ?? '']?.name
+      )
+      const level = Number(severity)
+      const levelText =
+        level > 0 ? this.t(`warningLevel${level}`) : this.t('popupNoWarnings')
+      return `${name}: ${levelText}`
+    },
+    /**
+     * Keyboard use of the map: the up and down arrows move between the
+     * regions, Enter and Space open the warnings of the focused region,
+     * and Escape closes them
+     */
+    onMapKeydown(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        if (this.showTooltip) {
+          this.showTooltip = false
+          event.preventDefault()
+        }
+        return
+      }
+      const target = event.target as HTMLElement | SVGElement
+      const isMap = target === this.$el
+      const isRegion =
+        target instanceof SVGElement && target.classList.contains('region-path')
+      if (!isMap && !isRegion) return
+      const regions = Array.from(
+        this.$el.querySelectorAll('path.region-path')
+      ) as SVGPathElement[]
+      if (regions.length === 0) return
+      const current = isRegion ? regions.indexOf(target as SVGPathElement) : -1
+      switch (event.key) {
+        case 'ArrowDown':
+        case 'ArrowRight':
+          regions[(current + 1) % regions.length]?.focus()
+          event.preventDefault()
+          break
+        case 'ArrowUp':
+        case 'ArrowLeft':
+          regions[(current - 1 + regions.length) % regions.length]?.focus()
+          event.preventDefault()
+          break
+        case 'Enter':
+        case ' ':
+          if (isRegion) {
+            this.openRegionPopup(target as SVGPathElement)
+            event.preventDefault()
+          }
+          break
+      }
+    },
+    /**
+     * Shows the warnings of a region in a popup. The popup is positioned at
+     * the given viewport coordinates, or at the center of the region when
+     * opened with the keyboard, and then the focus moves into the popup.
+     */
+    openRegionPopup(
+      target: SVGPathElement,
+      clientX?: number,
+      clientY?: number
+    ): void {
       const regionId = target.getAttribute('data-region')
       if (!regionId) return
+      const fromKeyboard = clientX == null || clientY == null
+      if (fromKeyboard) {
+        const rect = target.getBoundingClientRect()
+        clientX = rect.x + rect.width / 2
+        clientY = rect.y + rect.height / 2
+      }
 
       let severity = Number(target.getAttribute('data-severity'))
       const geometriesData = this.geometries as Record<
@@ -1015,15 +1133,16 @@ export default defineComponent({
       this.popupWarnings = popupWarningsData
       const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
       const mapRect = dayMapLarge?.getBoundingClientRect()
-      if (
-        mapRect &&
-        [mapRect.x, mapRect.y, window.scrollX, window.scrollY].every(
-          (item) => item != null
-        )
-      ) {
-        this.tooltipX = event.pageX - mapRect.x - window.scrollX
-        this.tooltipY = event.pageY - mapRect.y - window.scrollY
+      if (mapRect && clientX != null && clientY != null) {
+        this.tooltipX = clientX - mapRect.x
+        this.tooltipY = clientY - mapRect.y
+        this.popupOpener = target
         this.showTooltip = true
+        if (fromKeyboard) {
+          this.$nextTick(() => {
+            ;(this.$refs.popupCloser as HTMLButtonElement | undefined)?.focus()
+          })
+        }
       }
     },
     validIconLocation(coord: [number, number], warningId: string): boolean {
@@ -1121,7 +1240,7 @@ export default defineComponent({
         })
       }
     },
-    closeTooltip(event: MouseEvent): void {
+    closeTooltip(event: Event): void {
       event.preventDefault()
       this.showTooltip = false
     },
@@ -1347,6 +1466,15 @@ div.day-map-large
   opacity: 1;
 }
 
+svg#finland-large path.region-path {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+  }
+}
+
 #fmi-warnings-region-tooltip-reference {
   position: absolute;
   width: 1px;
@@ -1476,7 +1604,6 @@ button.fmi-warnings-popup-closer {
     border-bottom: 0 none transparent;
     z-index: 1;
     pointer-events: auto;
-    outline: none !important;
   }
 }
 
