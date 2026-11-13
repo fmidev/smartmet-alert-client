@@ -1655,6 +1655,17 @@ span.region-popup-header-text {
   color: $black;
 }
 
+// Black text on the red of the map would have a contrast of 4.3:1 only, so
+// the header is white on the slightly darker red of the shadows (4.6:1)
+.light-theme div.region-popup-header.level-4,
+.dark-theme div.region-popup-header.level-4 {
+  background-color: $light-red-shadow;
+
+  > span.region-popup-header-text {
+    color: $white;
+  }
+}
+
 .light-gray-theme div.region-popup-header {
   &.level-0 > span.region-popup-header-text {
     color: $black;

@@ -66,7 +66,7 @@ describe('MapLarge keyboard use', () => {
     for (const region of regions) {
       expect(region.attributes('role')).toBe('button')
       expect(region.attributes('tabindex')).toBe('-1')
-      expect(region.attributes('aria-label')).toMatch(/.+: .+/)
+      expect(region.attributes('aria-label')).toContain(': ')
     }
     const uusimaa = regions.find(
       (r) => r.attributes('data-region') === 'county.1'

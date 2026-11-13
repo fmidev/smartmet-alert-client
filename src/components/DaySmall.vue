@@ -305,11 +305,13 @@ div.date-selector-cell {
       }
     }
 
+    // Black text on the red of the map would have a contrast of 4.3:1 only,
+    // so the text is white on the slightly darker red of the shadows (4.6:1)
     div.mobile-level-4 {
-      color: $black !important;
-      background-color: $light-red !important;
+      color: $white !important;
+      background-color: $light-red-shadow !important;
       .weekday-text {
-        color: $black !important;
+        color: $white !important;
       }
     }
   }
