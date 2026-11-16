@@ -45,6 +45,16 @@ export default [
         },
       ],
       '@typescript-eslint/no-explicit-any': 'warn',
+      // A lookbehind is a syntax error in Safari before 16.4, and the build
+      // does not transpile regular expressions: the whole bundle would fail
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[regex.pattern=/\\(\\?<[=!]/]',
+          message:
+            'Lookbehind assertions break the bundle in Safari before 16.4.',
+        },
+      ],
       'vue/html-self-closing': 'off',
       'vue/require-explicit-emits': 'off',
       'vue/singleline-html-element-content-newline': 'off',

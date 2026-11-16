@@ -154,6 +154,22 @@ describe('DescriptionWarning.vue', () => {
       )
     })
 
+    it('should keep a unit together at the start and after punctuation', () => {
+      wrapper = mount(DescriptionWarning, {
+        props: {
+          input: {
+            ...mockWarning,
+            info: { fi: 'm/s (km/h), 15m/s, m/s m/s ja maa/meri-alue' },
+          },
+          language: 'fi' as Language,
+        },
+      })
+
+      expect((wrapper.vm as ComponentInstance).info).toBe(
+        'm/\u2060s (km/\u2060h), 15m/s, m/\u2060s m/\u2060s ja maa/meri-alue'
+      )
+    })
+
     it('should compute info for English', () => {
       wrapper = mount(DescriptionWarning, {
         props: {

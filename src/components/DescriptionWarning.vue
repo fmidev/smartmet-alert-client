@@ -90,15 +90,17 @@ const warningDetails = computed((): string => {
   }°)`
 })
 
-// A slash between short words, as in m/s or km/h
+// A slash between short words, as in m/s or km/h. The character before the
+// unit is captured instead of using a lookbehind, which is a syntax error in
+// Safari before 16.4 and would keep the whole client from loading there.
 const UNIT_SLASH =
-  /(?<![\p{L}\p{N}])(\p{L}{1,3})\/(\p{L}{1,3})(?![\p{L}\p{N}])/gu
+  /(^|[^\p{L}\p{N}])(\p{L}{1,3})\/(\p{L}{1,3})(?![\p{L}\p{N}])/gu
 
 const info = computed((): string => {
   const lang = props.language as Language
   // A line may break after a slash, which would leave the s of m/s on a line
   // of its own. A word joiner after the slash keeps the unit together.
-  return (props.input.info[lang] ?? '').replace(UNIT_SLASH, '$1/\u2060$2')
+  return (props.input.info[lang] ?? '').replace(UNIT_SLASH, '$1$2/\u2060$3')
 })
 
 const validText = computed((): string => {
