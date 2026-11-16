@@ -10,10 +10,11 @@ import { nextTick } from 'vue'
 
 // The map is attached to the document so that the focus can be followed, and
 // then the component sets up Panzoom, which needs a real layout
+const panzoomPan = vi.hoisted(() => vi.fn())
 vi.mock('@panzoom/panzoom', () => ({
   default: () => ({
     zoom: () => {},
-    pan: () => {},
+    pan: panzoomPan,
     reset: () => {},
     setOptions: () => {},
     getScale: () => 1,
@@ -60,7 +61,30 @@ describe('MapLarge keyboard use', () => {
   afterEach(() => {
     wrapper?.unmount()
     wrapper = null
+    panzoomPan.mockClear()
+    vi.restoreAllMocks()
   })
+
+  // jsdom has no layout: the visible part of the map and a region are given
+  // their places on the screen
+  function placeMap(
+    map: VueWrapper,
+    region: Element,
+    regionRect: { x: number; y: number; width: number; height: number }
+  ): void {
+    const view = map.find('div.day-map-large').element
+    vi.spyOn(view, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(100, 50, 440, 550)
+    )
+    vi.spyOn(region, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(
+        regionRect.x,
+        regionRect.y,
+        regionRect.width,
+        regionRect.height
+      )
+    )
+  }
 
   it('names every region and keeps it out of the tab order', async () => {
     wrapper = mountMap()
@@ -126,6 +150,84 @@ describe('MapLarge keyboard use', () => {
 
     await regions[0]!.trigger('keydown', { key: 'ArrowUp' })
     expect(document.activeElement).toBe(regions[regions.length - 1]!.element)
+  })
+
+  it('does not let the browser scroll the map to the focused region', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const focus = vi.spyOn(SVGElement.prototype, 'focus')
+    const view = wrapper.find('div.day-map-large').element
+    view.scrollTop = 40
+
+    await wrapper.find('div.map-large').trigger('keydown', { key: 'ArrowDown' })
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    expect(view.scrollTop).toBe(0)
+    // The map is not zoomed, so every region is visible
+    expect(panzoomPan).not.toHaveBeenCalled()
+  })
+
+  it('pans a zoomed map to show the focused region', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const regions = wrapper.findAll('path.region-path[role="button"]')
+    // The second region is below the visible part of the map
+    placeMap(wrapper, regions[1]!.element, {
+      x: 300,
+      y: 700,
+      width: 40,
+      height: 60,
+    })
+    ;(wrapper.vm as unknown as { scale: number }).scale = 2
+    await nextTick()
+
+    await regions[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(regions[1]!.element)
+    // From the centre of the region (320, 730) to the centre of the visible
+    // map (320, 325), divided by the scale
+    expect(panzoomPan).toHaveBeenCalledWith(0, -202.5, { relative: true })
+  })
+
+  it('leaves a zoomed map in place when the focused region is visible', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const regions = wrapper.findAll('path.region-path[role="button"]')
+    placeMap(wrapper, regions[1]!.element, {
+      x: 300,
+      y: 300,
+      width: 40,
+      height: 60,
+    })
+    ;(wrapper.vm as unknown as { scale: number }).scale = 2
+    await nextTick()
+
+    await regions[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(panzoomPan).not.toHaveBeenCalled()
+  })
+
+  it('opens the popup of a region inside the visible part of a zoomed map', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    // The panning is limited, and the region stays partly below the map
+    placeMap(wrapper, region.element, {
+      x: 300,
+      y: 580,
+      width: 40,
+      height: 200,
+    })
+    ;(wrapper.vm as unknown as { scale: number }).scale = 2
+    await nextTick()
+
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    expect(panzoomPan).toHaveBeenCalled()
+    const reference = wrapper.find('#fmi-warnings-region-tooltip-reference')
+    // The centre of the region is at 680, the lower edge of the map at 600
+    expect(reference.attributes('style')).toContain('left: 220px')
+    expect(reference.attributes('style')).toContain('top: 550px')
+    expect(document.activeElement).toBe(
+      wrapper.find('#day-map-large-base-popup-closer').element
+    )
   })
 
   it('opens the warnings of the focused region with Enter and closes them with Escape', async () => {

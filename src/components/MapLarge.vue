@@ -887,7 +887,7 @@ export default defineComponent({
       if (shown) return
       const closer = this.$refs.popupCloser as HTMLButtonElement | undefined
       if (closer && document.activeElement === closer) {
-        this.popupOpener?.focus()
+        this.popupOpener?.focus({ preventScroll: true })
       }
       this.popupOpener = null
     },
@@ -1046,12 +1046,14 @@ export default defineComponent({
       switch (event.key) {
         case 'ArrowDown':
         case 'ArrowRight':
-          regions[(current + 1) % regions.length]?.focus()
+          this.focusRegion(regions[(current + 1) % regions.length])
           event.preventDefault()
           break
         case 'ArrowUp':
         case 'ArrowLeft':
-          regions[(current - 1 + regions.length) % regions.length]?.focus()
+          this.focusRegion(
+            regions[(current - 1 + regions.length) % regions.length]
+          )
           event.preventDefault()
           break
         case 'Enter':
@@ -1062,6 +1064,49 @@ export default defineComponent({
           }
           break
       }
+    },
+    /**
+     * Moves the focus to a region. The map is clipped by its container when
+     * it is zoomed, and the browser would scroll the container to show a
+     * focused region that is outside it. That would move the map out of sync
+     * with its zoom and pan, so the scrolling is prevented and the map is
+     * panned instead.
+     */
+    focusRegion(region: SVGPathElement | undefined): void {
+      if (!region) return
+      region.focus({ preventScroll: true })
+      const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
+      if (dayMapLarge) {
+        dayMapLarge.scrollLeft = 0
+        dayMapLarge.scrollTop = 0
+      }
+      this.panRegionIntoView(region)
+    },
+    /**
+     * Pans a zoomed map so that a region that is not entirely visible comes
+     * to the middle of the visible part of the map, as far as the limits of
+     * panning allow
+     */
+    panRegionIntoView(region: SVGPathElement): void {
+      const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
+      if (!this.panzoom || !dayMapLarge || this.scale <= 1) return
+      const view = dayMapLarge.getBoundingClientRect()
+      const rect = region.getBoundingClientRect()
+      if (
+        rect.left >= view.left &&
+        rect.right <= view.right &&
+        rect.top >= view.top &&
+        rect.bottom <= view.bottom
+      ) {
+        return
+      }
+      // Panzoom translates the map before scaling it, so a move on the
+      // screen is the pan multiplied by the scale
+      const dx = view.left + view.width / 2 - (rect.left + rect.width / 2)
+      const dy = view.top + view.height / 2 - (rect.top + rect.height / 2)
+      this.showTooltip = false
+      this.panzoom.pan(dx / this.scale, dy / this.scale, { relative: true })
+      this.limitPan()
     },
     /**
      * Shows the warnings of a region in a popup. The popup is positioned at
@@ -1075,11 +1120,20 @@ export default defineComponent({
     ): void {
       const regionId = target.getAttribute('data-region')
       if (!regionId) return
+      const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
       const fromKeyboard = clientX == null || clientY == null
       if (fromKeyboard) {
+        // The popup and its close button, which gets the focus, have to be
+        // in the visible part of a zoomed map
+        this.panRegionIntoView(target)
         const rect = target.getBoundingClientRect()
+        const view = dayMapLarge?.getBoundingClientRect()
         clientX = rect.x + rect.width / 2
         clientY = rect.y + rect.height / 2
+        if (view) {
+          clientX = Math.min(Math.max(clientX, view.left), view.right)
+          clientY = Math.min(Math.max(clientY, view.top), view.bottom)
+        }
       }
 
       let severity = Number(target.getAttribute('data-severity'))
@@ -1139,7 +1193,6 @@ export default defineComponent({
       }
       this.popupLevel = `level-${severity}`
       this.popupWarnings = popupWarningsData
-      const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
       const mapRect = dayMapLarge?.getBoundingClientRect()
       if (mapRect && clientX != null && clientY != null) {
         this.tooltipX = clientX - mapRect.x
