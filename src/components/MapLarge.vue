@@ -3,9 +3,14 @@
     class="map-large focus-ring"
     :class="theme"
     tabindex="0"
+    role="group"
     :aria-label="mapText"
+    aria-describedby="finland-large-instructions"
     @mousedown="onMapMousedown"
     @keydown="onMapKeydown">
+    <span id="finland-large-instructions" class="visually-hidden">
+      {{ mapInstructionsText }}
+    </span>
     <div v-if="spinnerEnabled && loading" class="spinner-container text-center">
       <div class="spinner-border" role="status">
         <span class="visually-hidden">{{ loadingText }}</span>
@@ -21,9 +26,7 @@
         stroke-linecap="round"
         stroke-linejoin="round"
         style="max-height: 550px"
-        aria-labelledby="finland-large-title"
-        role="group">
-        <title id="finland-large-title">{{ mapText }}</title>
+        role="presentation">
         <g v-if="!loading">
           <path
             v-for="path in bluePaths"
@@ -541,6 +544,9 @@ export default defineComponent({
     mapText(): string {
       return this.t('mapAriaLabel')
     },
+    mapInstructionsText(): string {
+      return this.t('mapInstructions')
+    },
     tooltipStyle(): string {
       return `left: ${this.tooltipX}px; top: ${this.tooltipY}px`
     },
@@ -1031,7 +1037,13 @@ export default defineComponent({
   methods: {
     regionClicked(event: MouseEvent): void {
       const target = event.target as SVGPathElement
-      this.openRegionPopup(target, event.clientX, event.clientY)
+      // A screen reader activates a region with a click that has no click
+      // count and no position. It is handled as the Enter key.
+      if (event.detail === 0) {
+        this.openRegionPopup(target)
+      } else {
+        this.openRegionPopup(target, event.clientX, event.clientY)
+      }
     },
     /**
      * Warnings of a region that are shown in its popup

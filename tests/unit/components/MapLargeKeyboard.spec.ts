@@ -67,6 +67,13 @@ describe('MapLarge keyboard use', () => {
     vi.restoreAllMocks()
   })
 
+  // A click with a click count, which the trigger of the test utilities
+  // can not set: a mouse gives one, a screen reader does not
+  async function click(element: Element, init: MouseEventInit): Promise<void> {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }))
+    await nextTick()
+  }
+
   // jsdom has no layout: the visible part of the map and a region are given
   // their places on the screen
   function placeMap(
@@ -359,7 +366,7 @@ describe('MapLarge keyboard use', () => {
     wrapper.find('svg#finland-large').element.dispatchEvent(pressMap)
     expect(pressMap.defaultPrevented).toBe(true)
 
-    await region.trigger('click', { clientX: 100, clientY: 100 })
+    await click(region.element, { clientX: 100, clientY: 100, detail: 1 })
     expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
     expect(document.activeElement).toBe(document.body)
 
@@ -397,11 +404,50 @@ describe('MapLarge keyboard use', () => {
     }
   })
 
+  it('names the map and tells its keys', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const map = wrapper.find('div.map-large')
+    expect(map.attributes('role')).toBe('group')
+    expect(map.attributes('aria-label')).toBe('Zoomattava kartta')
+    const instructions = wrapper.find(`#${map.attributes('aria-describedby')}`)
+    expect(instructions.text()).toContain('nuolinäppäimillä')
+    expect(instructions.text()).toContain('Enter')
+    expect(instructions.text()).toContain('Esc')
+    // The name is told once: the drawing inside the group has none
+    const svg = wrapper.find('svg#finland-large')
+    expect(svg.attributes('role')).toBe('presentation')
+    expect(svg.attributes('aria-labelledby')).toBeUndefined()
+    expect(svg.element.querySelector(':scope > title')).toBeNull()
+  })
+
+  it('opens the popup at the region when a screen reader clicks it', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    placeMap(wrapper, region.element, {
+      x: 300,
+      y: 300,
+      width: 40,
+      height: 60,
+    })
+
+    // The click of a screen reader has no click count and no position
+    await click(region.element, { clientX: 0, clientY: 0, detail: 0 })
+    await nextTick()
+    const reference = wrapper.find('#fmi-warnings-region-tooltip-reference')
+    expect(reference.attributes('style')).toContain('left: 220px')
+    expect(reference.attributes('style')).toContain('top: 280px')
+    expect(document.activeElement).toBe(
+      wrapper.find('#day-map-large-base-popup-closer').element
+    )
+  })
+
   it('still opens the popup with a mouse click', async () => {
     wrapper = mountMap()
     await nextTick()
     const region = wrapper.findAll('path.region-path')[0]!
-    await region.trigger('click', { clientX: 100, clientY: 100 })
+    await click(region.element, { clientX: 100, clientY: 100, detail: 1 })
     expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
   })
 })

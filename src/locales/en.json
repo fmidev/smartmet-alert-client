@@ -187,6 +187,7 @@
   "close": "Close",
   "loading": "Loading warnings",
   "mapAriaLabel": "Magnifiable map",
+  "mapInstructions": "Use the arrow keys to move between the regions. Open the warnings of a region with Enter or Space and close them with Escape.",
   "toContent": "Go to text-formatted warnings",
   "warningsInAreasStart": "Warnings",
   "fromDirection": "from",

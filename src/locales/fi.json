@@ -187,6 +187,7 @@
   "close": "Sulje",
   "loading": "Ladataan varoituksia",
   "mapAriaLabel": "Zoomattava kartta",
+  "mapInstructions": "Siirry alueiden välillä nuolinäppäimillä. Avaa alueen varoitukset Enter-näppäimellä tai välilyönnillä ja sulje ne Esc-näppäimellä.",
   "toContent": "Siirry tekstimuotoisiin varoituksiin",
   "warningsInAreasStart": "Varoituksia",
   "fromDirection": "suunnasta",

@@ -187,6 +187,7 @@
   "close": "Stäng",
   "loading": "Laddar varningar",
   "mapAriaLabel": "Förstorande karta",
+  "mapInstructions": "Flytta mellan områdena med piltangenterna. Öppna varningarna för ett område med Enter eller mellanslag och stäng dem med Esc.",
   "toContent": "Gå till varningar i text format",
   "warningsInAreasStart": "Varningar",
   "fromDirection": "från",
