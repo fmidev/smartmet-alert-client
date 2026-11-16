@@ -4,6 +4,7 @@
     :class="theme"
     tabindex="0"
     :aria-label="mapText"
+    @mousedown="onMapMousedown"
     @keydown="onMapKeydown">
     <div v-if="spinnerEnabled && loading" class="spinner-container text-center">
       <div class="spinner-border" role="status">
@@ -1108,11 +1109,26 @@ export default defineComponent({
       }
     },
     /**
+     * Keeps a mouse press from moving the focus to the map or to a region.
+     * The arrow keys and Space belong to the map while the focus is in it,
+     * and a click of a region must not take them from the scrolling of the
+     * page. The buttons and the popup of the map take the focus as usual.
+     */
+    onMapMousedown(event: MouseEvent): void {
+      const target = event.target as Element | null
+      if (!target?.closest('button, #fmi-warnings-region-tooltip')) {
+        event.preventDefault()
+      }
+    },
+    /**
      * Keyboard use of the map: the up and down arrows move between the
      * regions, Enter and Space open the warnings of the focused region,
      * and Escape closes them
      */
     onMapKeydown(event: KeyboardEvent): void {
+      // The key combinations belong to the browser, as Alt and the left
+      // arrow for the previous page
+      if (event.altKey || event.ctrlKey || event.metaKey) return
       if (event.key === 'Escape') {
         if (this.showTooltip) {
           this.showTooltip = false

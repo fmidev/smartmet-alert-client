@@ -295,6 +295,63 @@ describe('MapLarge keyboard use', () => {
     expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
   })
 
+  it('leaves the focus and the arrow keys alone when a region is clicked', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+
+    // The default action of a mouse press would move the focus to the region
+    const press = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    })
+    region.element.dispatchEvent(press)
+    expect(press.defaultPrevented).toBe(true)
+    const pressMap = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    })
+    wrapper.find('svg#finland-large').element.dispatchEvent(pressMap)
+    expect(pressMap.defaultPrevented).toBe(true)
+
+    await region.trigger('click', { clientX: 100, clientY: 100 })
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
+    expect(document.activeElement).toBe(document.body)
+
+    // The popup and the buttons of the map take the focus as usual
+    for (const selector of [
+      '#day-map-large-base-popup-closer',
+      '.region-popup-header-text',
+      '#fmi-warnings-zoom-in',
+    ]) {
+      const pressOther = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      })
+      wrapper.find(selector).element.dispatchEvent(pressOther)
+      expect(pressOther.defaultPrevented).toBe(false)
+    }
+  })
+
+  it('leaves the key combinations of the browser alone', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const map = wrapper.find('div.map-large')
+    ;(map.element as HTMLElement).focus()
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        bubbles: true,
+        cancelable: true,
+        [modifier]: true,
+      })
+      map.element.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(map.element)
+    }
+  })
+
   it('still opens the popup with a mouse click', async () => {
     wrapper = mountMap()
     await nextTick()
