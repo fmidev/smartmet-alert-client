@@ -158,6 +158,29 @@ describe('Region.vue', () => {
       expect(typeof (wrapper.vm as ComponentInstance).ariaButton).toBe('string')
     })
 
+    it.each([
+      ['fi', 'Näytä alueen Uusimaa voimassaolevat varoitukset.'],
+      ['sv', 'Visa giltiga varningar för Nyland.'],
+      ['en', 'Show current warnings for Uusimaa.'],
+    ])(
+      'should separate the words and sentences of ariaButton in %s',
+      (language, start) => {
+        wrapper = mount(Region, {
+          props: {
+            name: 'Uusimaa',
+            input: mockRegionWarnings,
+            warnings: mockWarnings,
+            language: language as Language,
+          },
+        })
+
+        const label = (wrapper.vm as ComponentInstance).ariaButton as string
+        expect(label.startsWith(`${start} `)).toBe(true)
+        expect(label.length).toBeGreaterThan(start.length + 1)
+        expect(label).not.toMatch(/\s{2,}|\.\./)
+      }
+    )
+
     it('should compute ariaInfo from warnings', () => {
       wrapper = mount(Region, {
         props: {

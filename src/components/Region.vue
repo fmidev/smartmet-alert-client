@@ -160,11 +160,18 @@ const ariaInfo = computed<string[]>(() => {
 // The label replaces the content of the button, so the warnings of the region
 // are told in it: otherwise they are heard only after opening the region
 const ariaButton = computed<string>(() => {
-  return `${
-    open.value
-      ? t('infoButtonAriaLabelCloseRegion')
-      : t('infoButtonAriaLabelShowRegion')
-  } ${regionName.value}${t('infoButtonAriaLabelValidWarnings')} ${ariaInfo.value.join('')}`.trim()
+  const action = open.value
+    ? t('infoButtonAriaLabelCloseRegion')
+    : t('infoButtonAriaLabelShowRegion')
+  // The words after the name of the region are a part of the sentence in
+  // Finnish and only its full stop in the other languages
+  const ending = t('infoButtonAriaLabelValidWarnings')
+  const separator = /^[\p{L}\p{N}]/u.test(ending) ? ' ' : ''
+  let sentence = `${action} ${regionName.value}${separator}${ending}`
+  if (!/[.:!?]$/.test(sentence)) {
+    sentence += '.'
+  }
+  return `${sentence} ${ariaInfo.value.join('')}`.trim()
 })
 
 // ============================================================================
