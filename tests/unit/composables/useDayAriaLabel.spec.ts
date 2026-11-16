@@ -2,11 +2,15 @@ import { describe, it, expect } from 'vitest'
 
 import { dayAriaLabel } from '@/composables/useDayAriaLabel'
 import en from '@/locales/en.json'
+import fi from '@/locales/fi.json'
+import sv from '@/locales/sv.json'
 import type { Day, DayRegions } from '@/types'
 
-const translations = en as Record<string, string>
-const t = (key: string | null | undefined): string =>
-  translations[key ?? ''] ?? ''
+const translator =
+  (translations: Record<string, string>) =>
+  (key: string | null | undefined): string =>
+    translations[key ?? ''] ?? ''
+const t = translator(en)
 
 const day = {
   weekdayName: 'ma',
@@ -41,6 +45,28 @@ describe('dayAriaLabel', () => {
       expect(label.endsWith(`${seaAreas}.`)).toBe(true)
     }
   )
+
+  it.each([
+    [
+      'fi',
+      fi,
+      'Maanantai 16. marraskuuta: varoituksia voimassa yhdellä maa-alueella ja nollalla merialueella.',
+    ],
+    [
+      'sv',
+      sv,
+      'Måndag 16. november: varningar i kraft i ett landområde och i noll havsområden.',
+    ],
+    [
+      'en',
+      en,
+      'Monday 16. November: warnings in effect in one land area and in zero sea areas.',
+    ],
+  ])('reads as a sentence in %s', (_language, translations, sentence) => {
+    expect(dayAriaLabel(day, regions(1, 0), translator(translations))).toBe(
+      sentence
+    )
+  })
 
   it('chooses the number of the land and sea areas separately', () => {
     const label = dayAriaLabel(day, regions(1, 3), t)
