@@ -29,10 +29,14 @@ import type { DayRegions } from '@/types'
 import { loadScenario } from '../../fixtures/mapScenarios'
 import { buildCtx } from '../../integration/mapSnapshotHelpers'
 
-const scenario = loadScenario(1)
-const processed = processWarnings(scenario.data, buildCtx(scenario.currentTime))
-
-function mountMap(): VueWrapper {
+// Lake Saimaa has warnings in scenario 1 and none in scenario 2, where its
+// regions are not drawn
+function mountMap(scenarioNumber = 1): VueWrapper {
+  const scenario = loadScenario(scenarioNumber)
+  const processed = processWarnings(
+    scenario.data,
+    buildCtx(scenario.currentTime)
+  )
   const wrapper = mount(MapLarge, {
     attachTo: document.body,
     props: {
@@ -61,7 +65,7 @@ describe('MapLarge keyboard use', () => {
   it('names every region and keeps it out of the tab order', async () => {
     wrapper = mountMap()
     await nextTick()
-    const regions = wrapper.findAll('path.region-path')
+    const regions = wrapper.findAll('path.region-path[role="button"]')
     expect(regions.length).toBeGreaterThan(10)
     for (const region of regions) {
       expect(region.attributes('role')).toBe('button')
@@ -74,11 +78,42 @@ describe('MapLarge keyboard use', () => {
     expect(uusimaa?.attributes('aria-label')).toMatch(/^Uusimaa: /)
   })
 
+  it('leaves the regions that are not drawn out of the keyboard use', async () => {
+    wrapper = mountMap(2)
+    await nextTick()
+    const hidden = wrapper
+      .findAll('path.region-path')
+      .filter((r) => !r.attributes('d'))
+    expect(hidden.length).toBeGreaterThan(0)
+    for (const region of hidden) {
+      expect(region.attributes('role')).toBeUndefined()
+      expect(region.attributes('tabindex')).toBeUndefined()
+      expect(region.attributes('aria-label')).toBeUndefined()
+    }
+
+    // Walking through the whole map never stops at one of them
+    const map = wrapper.find('div.map-large')
+    const drawn = wrapper.findAll('path.region-path[role="button"]')
+    await map.trigger('keydown', { key: 'ArrowDown' })
+    for (let i = 0; i < drawn.length; i++) {
+      const focused = document.activeElement as SVGPathElement
+      expect(focused.getAttribute('d')).toBeTruthy()
+      focused.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })
+      )
+    }
+    expect(document.activeElement).toBe(drawn[0]!.element)
+
+    // Enter on a region that is not drawn opens nothing
+    await hidden[0]!.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
+  })
+
   it('moves between the regions with the arrow keys', async () => {
     wrapper = mountMap()
     await nextTick()
     const map = wrapper.find('div.map-large')
-    const regions = wrapper.findAll('path.region-path')
+    const regions = wrapper.findAll('path.region-path[role="button"]')
 
     await map.trigger('keydown', { key: 'ArrowDown' })
     expect(document.activeElement).toBe(regions[0]!.element)

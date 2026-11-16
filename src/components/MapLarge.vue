@@ -38,9 +38,7 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
-            role="button"
-            tabindex="-1"
-            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
+            v-bind="regionButton(path)"
             @click="regionClicked" />
           <path
             v-for="path in seaBorders"
@@ -65,9 +63,7 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
-            role="button"
-            tabindex="-1"
-            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
+            v-bind="regionButton(path)"
             @click="regionClicked" />
           <path
             v-for="path in yellowPaths"
@@ -81,9 +77,7 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
-            role="button"
-            tabindex="-1"
-            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
+            v-bind="regionButton(path)"
             @click="regionClicked" />
           <path
             v-for="coverage in yellowCoverages"
@@ -106,9 +100,7 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
-            role="button"
-            tabindex="-1"
-            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
+            v-bind="regionButton(path)"
             @click="regionClicked" />
           <path
             v-for="coverage in orangeCoverages"
@@ -131,9 +123,7 @@
             :data-region="path.dataRegion"
             :data-severity="path.dataSeverity"
             class="region-path"
-            role="button"
-            tabindex="-1"
-            :aria-label="regionLabel(path.dataRegion, path.dataSeverity)"
+            v-bind="regionButton(path)"
             @click="regionClicked" />
           <path
             v-for="coverage in redCoverages"
@@ -302,7 +292,7 @@ import Panzoom from '@panzoom/panzoom'
 import type { PanzoomObject } from '@panzoom/panzoom'
 
 import PopupRow from './PopupRow.vue'
-import { useMapPaths } from '@/composables/useMapPaths'
+import { useMapPaths, type PathData } from '@/composables/useMapPaths'
 import { useI18n } from '@/composables/useI18n'
 import { useConfig, MULTIPLE } from '@/composables/useConfig'
 import { isClientSide } from '@/composables/useUtils'
@@ -1016,6 +1006,19 @@ export default defineComponent({
       return `${name}: ${levelText}`
     },
     /**
+     * Attributes that make a region of the map a button. A region that is
+     * not drawn, such as a lake without warnings, has an empty path: it is
+     * neither announced nor reachable with the keyboard.
+     */
+    regionButton(path: PathData): Record<string, string> {
+      if (!path.d) return {}
+      return {
+        role: 'button',
+        tabindex: '-1',
+        'aria-label': this.regionLabel(path.dataRegion, path.dataSeverity),
+      }
+    },
+    /**
      * Keyboard use of the map: the up and down arrows move between the
      * regions, Enter and Space open the warnings of the focused region,
      * and Escape closes them
@@ -1031,10 +1034,12 @@ export default defineComponent({
       const target = event.target as HTMLElement | SVGElement
       const isMap = target === this.$el
       const isRegion =
-        target instanceof SVGElement && target.classList.contains('region-path')
+        target instanceof SVGElement &&
+        target.classList.contains('region-path') &&
+        target.getAttribute('role') === 'button'
       if (!isMap && !isRegion) return
       const regions = Array.from(
-        this.$el.querySelectorAll('path.region-path')
+        this.$el.querySelectorAll('path.region-path[role="button"]')
       ) as SVGPathElement[]
       if (regions.length === 0) return
       const current = isRegion ? regions.indexOf(target as SVGPathElement) : -1
