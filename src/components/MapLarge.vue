@@ -737,6 +737,32 @@ export default defineComponent({
         []
       )
     },
+    /**
+     * Highest level of the visible warnings that cover a part of a region,
+     * for the regions where the coverage is large enough to be told
+     */
+    coverageLevels(): Record<string, number> {
+      const levels: Record<string, number> = {}
+      const coverageCriterionVal = this.coverageCriterion as number
+      Object.values(this.warnings ?? {}).forEach((warning) => {
+        if (
+          !warning.effectiveDays[this.index] ||
+          !this.visibleWarnings.includes(warning.type) ||
+          warning.coveragesLarge.length === 0
+        ) {
+          return
+        }
+        warning.covRegions.forEach((coverage, regionId) => {
+          if (
+            coverage >= coverageCriterionVal &&
+            (levels[regionId] ?? 0) < warning.severity
+          ) {
+            levels[regionId] = warning.severity
+          }
+        })
+      })
+      return levels
+    },
     regionTitle(): string {
       return this.t(this.popupRegion.name || '')
     },
@@ -990,6 +1016,62 @@ export default defineComponent({
       this.openRegionPopup(target, event.clientX, event.clientY)
     },
     /**
+     * Warnings of a region that are shown in its popup
+     */
+    regionPopupWarnings(regionId: string): PopupWarning[] {
+      const geometriesData = this.geometries as Record<
+        string,
+        Record<string, RegionGeometry>
+      >
+      const coverageCriterionVal = this.coverageCriterion as number
+      const regionType = geometriesData[this.geometryId]?.[regionId]?.type as
+        'land' | 'sea' | undefined
+      const region =
+        regionType == null
+          ? undefined
+          : this.input?.[regionType]?.find(
+              (regionWarning: { key: string }) => regionWarning.key === regionId
+            )
+      const popupWarningsData: PopupWarning[] = []
+      if (region != null) {
+        region.warnings
+          .filter(
+            (warning: { type: string; coverage: number }) =>
+              this.visibleWarnings.includes(warning.type) &&
+              warning.coverage >= coverageCriterionVal
+          )
+          .forEach((warningByType: { type: string; identifiers: string[] }) => {
+            warningByType.identifiers.forEach((identifier) => {
+              const warning = this.warnings?.[identifier]
+              if (warning) {
+                popupWarningsData.push({
+                  id: identifier,
+                  type: warningByType.type,
+                  severity: warning.severity,
+                  direction: warning.direction,
+                  text: warning.text != null ? warning.text : '',
+                  interval: warning.validInterval,
+                })
+              }
+            })
+          })
+      }
+      return popupWarningsData
+    },
+    /**
+     * Warning level of a region as its popup and its accessible name tell
+     * it. The level of the region in the map is raised by a warning that
+     * covers only a part of the region, when the region has warnings to show.
+     */
+    regionLevel(
+      regionId: string,
+      severity: number,
+      hasWarnings: boolean
+    ): number {
+      if (!hasWarnings) return severity
+      return Math.max(severity, this.coverageLevels[regionId] ?? 0)
+    },
+    /**
      * Accessible name of a region of the map
      */
     regionLabel(regionId?: string, severity?: number | string): string {
@@ -1000,7 +1082,14 @@ export default defineComponent({
       const name = this.t(
         geometriesData[this.geometryId]?.[regionId ?? '']?.name
       )
-      const level = Number(severity)
+      const level =
+        regionId == null
+          ? 0
+          : this.regionLevel(
+              regionId,
+              Number(severity),
+              this.regionPopupWarnings(regionId).length > 0
+            )
       const levelText =
         level > 0 ? this.t(`warningLevel${level}`) : this.t('popupNoWarnings')
       return `${name}: ${levelText}`
@@ -1136,44 +1225,19 @@ export default defineComponent({
         }
       }
 
-      let severity = Number(target.getAttribute('data-severity'))
       const geometriesData = this.geometries as Record<
         string,
         Record<string, RegionGeometry>
       >
-      const coverageCriterionVal = this.coverageCriterion as number
-
       const regionGeom = geometriesData[this.geometryId]?.[regionId]
       if (!regionGeom) return
       this.popupRegion = regionGeom
-      const regionType = this.popupRegion.type as 'land' | 'sea'
-      const region = this.input?.[regionType]?.find(
-        (regionWarning: { key: string }) => regionWarning.key === regionId
+      let popupWarningsData = this.regionPopupWarnings(regionId)
+      const severity = this.regionLevel(
+        regionId,
+        Number(target.getAttribute('data-severity')),
+        popupWarningsData.length > 0
       )
-      let popupWarningsData: PopupWarning[] = []
-      if (region != null) {
-        region.warnings
-          .filter(
-            (warning: { type: string; coverage: number }) =>
-              this.visibleWarnings.includes(warning.type) &&
-              warning.coverage >= coverageCriterionVal
-          )
-          .forEach((warningByType: { type: string; identifiers: string[] }) => {
-            warningByType.identifiers.forEach((identifier) => {
-              const warning = this.warnings?.[identifier]
-              if (warning) {
-                popupWarningsData.push({
-                  id: identifier,
-                  type: warningByType.type,
-                  severity: warning.severity,
-                  direction: warning.direction,
-                  text: warning.text != null ? warning.text : '',
-                  interval: warning.validInterval,
-                })
-              }
-            })
-          })
-      }
       if (popupWarningsData.length === 0) {
         popupWarningsData = [
           {
@@ -1185,11 +1249,6 @@ export default defineComponent({
             interval: this.t('popupNoWarnings'),
           },
         ]
-      } else if (
-        this.coverageRegions[regionId] != null &&
-        this.coverageRegions[regionId] > severity
-      ) {
-        severity = this.coverageRegions[regionId]
       }
       this.popupLevel = `level-${severity}`
       this.popupWarnings = popupWarningsData

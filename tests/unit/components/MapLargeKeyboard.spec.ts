@@ -27,6 +27,8 @@ import MapLarge from '@/components/MapLarge.vue'
 import { processWarnings } from '@/composables/useWarningsProcessor'
 import type { DayRegions } from '@/types'
 
+import fi from '@/locales/fi.json'
+
 import { loadScenario } from '../../fixtures/mapScenarios'
 import { buildCtx } from '../../integration/mapSnapshotHelpers'
 
@@ -100,6 +102,33 @@ describe('MapLarge keyboard use', () => {
       (r) => r.attributes('data-region') === 'county.1'
     )
     expect(uusimaa?.attributes('aria-label')).toMatch(/^Uusimaa: /)
+  })
+
+  // Scenario 16 has warnings that cover only a part of a region, and they
+  // raise the level of the popup of a region that is green in the map
+  it('names a region with the warning level that its popup shows', async () => {
+    wrapper = mountMap(16)
+    await nextTick()
+    const translations = fi as Record<string, string>
+    const regions = wrapper.findAll('path.region-path[role="button"]')
+    let raised = 0
+    for (const region of regions) {
+      await region.trigger('keydown', { key: 'Enter' })
+      const header = wrapper.find('.region-popup-header')
+      const level = Number(/level-(\d)/.exec(header.classes().join(' '))?.[1])
+      const levelText =
+        level > 0
+          ? translations[`warningLevel${level}`]
+          : translations.popupNoWarnings
+      expect(region.attributes('aria-label')).toBe(
+        `${header.text()}: ${levelText}`
+      )
+      if (level > Number(region.attributes('data-severity'))) {
+        raised++
+      }
+      await region.trigger('keydown', { key: 'Escape' })
+    }
+    expect(raised).toBeGreaterThan(0)
   })
 
   it('leaves the regions that are not drawn out of the keyboard use', async () => {
