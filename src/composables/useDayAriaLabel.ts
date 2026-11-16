@@ -20,8 +20,9 @@ export function dayAriaLabel(
   const monthName = t(`month${input?.month}`)
   const inLandCount = `in${landCount}`
   const inSeaCount = `in${seaCount}`
-  const pluralLand = landCount ? 's' : ''
-  const pluralSea = seaCount ? 's' : ''
+  // One area is in the singular, and zero areas in the plural as the others
+  const pluralLand = landCount === 1 ? '' : 's'
+  const pluralSea = seaCount === 1 ? '' : 's'
   const landAreas = `landArea${pluralLand}`
   const seaAreas = `seaArea${pluralSea}`
 

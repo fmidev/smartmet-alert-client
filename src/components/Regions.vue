@@ -120,20 +120,16 @@ const seaText = computed<string>(() => {
 
 const fromLandToNextContentText = computed<string>(() => {
   const numAreas = regions.value.land.length
-  const plural = regions.value.land.length ? 's' : ''
-  return `${t('warningsInAreasStart')} ${t(
-    `in${numAreas}`)} ${t(
-    `landArea${plural}`
-  )}. ${t('toNextContent')}`
+  const count = t(`in${numAreas}`)
+  const areas = t(numAreas === 1 ? 'landArea' : 'landAreas')
+  return `${t('warningsInAreasStart')} ${count} ${areas}. ${t('toNextContent')}`
 })
 
 const fromSeaToNextContentText = computed<string>(() => {
   const numAreas = regions.value.sea.length
-  const plural = regions.value.sea.length ? 's' : ''
-  return `${t('warningsInAreasStart')} ${t(
-    `in${numAreas}`)} ${t(
-    `seaArea${plural}`
-  )}. ${t('toNextContent')}`
+  const count = t(`in${numAreas}`)
+  const areas = t(numAreas === 1 ? 'seaArea' : 'seaAreas')
+  return `${t('warningsInAreasStart')} ${count} ${areas}. ${t('toNextContent')}`
 })
 
 const fromLandToNextContentHref = computed<string>(() => {

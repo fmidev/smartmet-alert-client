@@ -23,7 +23,8 @@ const mockWarning: Warning = {
   effectiveUntil: '2025-11-01T12:00:00Z',
   effectiveDays: [true, true, false, false, false],
   validInterval: '31.10.2025 14:00 – 1.11.2025 14:00',
-  validIntervalAriaLabel: '31. lokakuuta 2025 14:00 – 1. marraskuuta 2025 14:00',
+  validIntervalAriaLabel:
+    '31. lokakuuta 2025 14:00 – 1. marraskuuta 2025 14:00',
   severity: 3,
   direction: 270,
   value: 25,
@@ -133,6 +134,20 @@ describe('Regions.vue', () => {
       })
 
       expect(typeof (wrapper.vm as ComponentInstance).seaText).toBe('string')
+    })
+
+    it('should use the singular for one area and the plural for none', () => {
+      wrapper = mount(Regions, {
+        props: {
+          input: [{ land: mockRegionsData[0]!.land, sea: [] }],
+          selectedDay: 0,
+          language: 'en' as Language,
+        },
+      })
+
+      const vm = wrapper.vm as ComponentInstance
+      expect(vm.fromLandToNextContentText).toContain('in one land area.')
+      expect(vm.fromSeaToNextContentText).toContain('in zero sea areas.')
     })
 
     it('should compute fromLandToNextContentText from translations', () => {
