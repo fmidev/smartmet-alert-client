@@ -771,6 +771,35 @@ export default defineComponent({
       })
       return levels
     },
+    /**
+     * Attributes that make the regions of the map buttons, by the identifier
+     * of the region. They are computed here once when the regions, their
+     * warnings or the language change, and not for every region each time
+     * the map is drawn, as when the popup opens or moves.
+     *
+     * A region that is not drawn, such as a lake without warnings, has an
+     * empty path: it is neither announced nor reachable with the keyboard.
+     */
+    regionButtons(): Record<string, Record<string, string>> {
+      const buttons: Record<string, Record<string, string>> = {}
+      ;[
+        this.bluePaths,
+        this.greenPaths,
+        this.yellowPaths,
+        this.orangePaths,
+        this.redPaths,
+      ].forEach((paths) => {
+        paths.forEach((path) => {
+          if (!path.d || path.dataRegion == null) return
+          buttons[path.dataRegion] = {
+            role: 'button',
+            tabindex: '-1',
+            'aria-label': this.regionLabel(path.dataRegion, path.dataSeverity),
+          }
+        })
+      })
+      return buttons
+    },
     regionTitle(): string {
       return this.t(this.popupRegion.name || '')
     },
@@ -1125,17 +1154,11 @@ export default defineComponent({
       return `${name}: ${levelText}`
     },
     /**
-     * Attributes that make a region of the map a button. A region that is
-     * not drawn, such as a lake without warnings, has an empty path: it is
-     * neither announced nor reachable with the keyboard.
+     * Attributes that make a region of the map a button, or nothing for a
+     * region that is not drawn
      */
-    regionButton(path: PathData): Record<string, string> {
-      if (!path.d) return {}
-      return {
-        role: 'button',
-        tabindex: '-1',
-        'aria-label': this.regionLabel(path.dataRegion, path.dataSeverity),
-      }
+    regionButton(path: PathData): Record<string, string> | undefined {
+      return this.regionButtons[path.dataRegion ?? '']
     },
     /**
      * Keeps a mouse press from moving the focus to the map or to a region.

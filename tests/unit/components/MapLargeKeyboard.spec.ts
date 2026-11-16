@@ -404,6 +404,39 @@ describe('MapLarge keyboard use', () => {
     }
   })
 
+  it('computes the names of the regions once and not when the popup opens', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const vm = wrapper.vm as unknown as {
+      regionButtons: Record<string, Record<string, string>>
+    }
+    const buttons = vm.regionButtons
+    const region = wrapper
+      .findAll('path.region-path[role="button"]')
+      .find((r) => r.attributes('data-region') === 'county.1')!
+    expect(buttons['county.1']!['aria-label']).toBe(
+      region.attributes('aria-label')
+    )
+
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
+    expect(vm.regionButtons).toBe(buttons)
+    await region.trigger('keydown', { key: 'Escape' })
+    await nextTick()
+    expect(vm.regionButtons).toBe(buttons)
+
+    // The names follow the language and the warnings that are shown
+    await wrapper.setProps({ language: 'sv' })
+    expect(vm.regionButtons).not.toBe(buttons)
+    expect(region.attributes('aria-label')).toMatch(/^Nyland: /)
+    await wrapper.setProps({ visibleWarnings: [] })
+    const quiet = wrapper
+      .findAll('path.region-path[role="button"]')
+      .find((r) => r.attributes('data-region') === 'county.1')!
+    expect(quiet.attributes('aria-label')).toBe('Nyland: Inga varningar')
+  })
+
   it('names the map and tells its keys', async () => {
     wrapper = mountMap()
     await nextTick()
