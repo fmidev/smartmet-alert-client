@@ -282,6 +282,51 @@ describe('MapLarge keyboard use', () => {
     expect(document.activeElement).toBe(region.element)
   })
 
+  it('returns the focus to the region when it is drawn again as the popup closes', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    // A land region with a warning: it is drawn in another group of the map
+    // when its warnings are hidden in the legend
+    const region = wrapper
+      .findAll('path.region-path[role="button"]')
+      .find(
+        (r) =>
+          r.attributes('data-region')!.startsWith('county.') &&
+          Number(r.attributes('data-severity')) > 0
+      )!
+    const regionId = region.attributes('data-region')
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    expect(document.activeElement).toBe(
+      wrapper.find('#day-map-large-base-popup-closer').element
+    )
+
+    await wrapper.setProps({ visibleWarnings: [] })
+    await nextTick()
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
+    const redrawn = wrapper
+      .findAll('path.region-path[role="button"]')
+      .find((r) => r.attributes('data-region') === regionId)!
+    expect(redrawn.element).not.toBe(region.element)
+    expect(redrawn.attributes('data-severity')).toBe('0')
+    expect(document.activeElement).toBe(redrawn.element)
+  })
+
+  it('returns the focus to the map when the region is gone as the popup closes', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+
+    // The regions are not drawn while new warnings are loading
+    await wrapper.setProps({ loading: true, warnings: null })
+    await nextTick()
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
+    expect(wrapper.findAll('path.region-path')).toHaveLength(0)
+    expect(document.activeElement).toBe(wrapper.find('div.map-large').element)
+  })
+
   it('closes the popup from its button with the keyboard', async () => {
     wrapper = mountMap()
     await nextTick()

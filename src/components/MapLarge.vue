@@ -504,7 +504,8 @@ export default defineComponent({
       popupRegion: {} as Partial<RegionGeometry>,
       popupLevel: '' as string,
       popupWarnings: [] as PopupWarning[],
-      popupOpener: null as SVGPathElement | null,
+      // Identifier of the region whose popup is open
+      popupOpener: null as string | null,
       strokeOpacity: '0.5' as string,
       panzoom: null as PanzoomObject | null,
     }
@@ -912,11 +913,27 @@ export default defineComponent({
   watch: {
     showTooltip(shown: boolean): void {
       if (shown) return
-      const closer = this.$refs.popupCloser as HTMLButtonElement | undefined
-      if (closer && document.activeElement === closer) {
-        this.popupOpener?.focus({ preventScroll: true })
-      }
+      const regionId = this.popupOpener
       this.popupOpener = null
+      const closer = this.$refs.popupCloser as HTMLButtonElement | undefined
+      if (regionId == null || !closer || document.activeElement !== closer) {
+        return
+      }
+      // The focus returns from the popup to its region. New warnings or a
+      // choice in the legend close the popup too, and then the region may
+      // be drawn as a new element or not at all, so the region is looked up
+      // after the map is drawn again. The map itself is the fallback.
+      this.$nextTick(() => {
+        const active = document.activeElement
+        if (active != null && active !== document.body) return
+        const root = this.$el as HTMLElement
+        const region = (
+          Array.from(
+            root.querySelectorAll('path.region-path[role="button"]')
+          ) as SVGPathElement[]
+        ).find((path) => path.getAttribute('data-region') === regionId)
+        ;(region ?? root).focus({ preventScroll: true })
+      })
     },
     scale(): void {
       if (this.panzoom != null) {
@@ -1272,7 +1289,7 @@ export default defineComponent({
       if (mapRect && clientX != null && clientY != null) {
         this.tooltipX = clientX - mapRect.x
         this.tooltipY = clientY - mapRect.y
-        this.popupOpener = target
+        this.popupOpener = regionId
         this.showTooltip = true
         if (fromKeyboard) {
           this.$nextTick(() => {
