@@ -14,7 +14,7 @@ pipeline {
     }
 
     tools {
-        nodejs 'nodejs-22'
+        nodejs 'nodejs-26'
     }
 
     options {
