@@ -176,6 +176,8 @@ export function useAlertClient(
   const warningsData = shallowRef<WarningsData | null>(null)
   const visible = ref<boolean>(true)
   const fetchInProgress = ref<boolean>(false)
+  // Whether a fetch was requested while another was in progress
+  let fetchRequested = false
 
   // -------------------------------------------------------------------------
   // Helper: CAP Language mapping
@@ -315,6 +317,9 @@ export function useAlertClient(
     }
 
     if (fetchInProgress.value) {
+      // Fetched after the fetch in progress, which may have stalled or have
+      // started long ago, for example before the page was hidden
+      fetchRequested = true
       return
     }
 
@@ -369,6 +374,12 @@ export function useAlertClient(
       })
       .finally(() => {
         fetchInProgress.value = false
+      })
+      .then(() => {
+        if (fetchRequested) {
+          fetchRequested = false
+          return fetchWarnings()
+        }
       })
   }
 

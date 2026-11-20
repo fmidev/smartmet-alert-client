@@ -58,15 +58,41 @@ describe('useAlertClient fetchWarnings', () => {
     ])
   })
 
-  it('skips a fetch while the previous one is in progress', async () => {
+  it('fetches once more after the fetch in progress if fetches were requested meanwhile', async () => {
     fetchMock.mockImplementation(validResponse)
     const client = createClient()
 
     const first = client.fetchWarnings()
     expect(client.fetchWarnings()).toBeUndefined()
+    expect(client.fetchWarnings()).toBeUndefined()
+    expect(fetchMock).toHaveBeenCalledTimes(4)
     await first
 
-    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(fetchMock).toHaveBeenCalledTimes(8)
+  })
+
+  it('fetches the warnings requested during a stalled request after it times out', async () => {
+    vi.useFakeTimers()
+    let stalled = false
+    fetchMock.mockImplementation((url: string) => {
+      if (!stalled && typeNameOf(url) === 'weather_finland_active_all') {
+        stalled = true
+        return new Promise(() => {})
+      }
+      return validResponse(url)
+    })
+    const client = createClient()
+
+    const first = client.fetchWarnings()
+    // For example the page becomes visible again
+    expect(client.fetchWarnings()).toBeUndefined()
+
+    await vi.advanceTimersByTimeAsync(FETCH_TIMEOUT_MS)
+    await first
+
+    expect(fetchMock).toHaveBeenCalledTimes(8)
+    expect(Object.keys(client.warningsData.value ?? {})).toHaveLength(4)
+    expect(client.loading.value).not.toBe(-1)
   })
 
   it('lets a stalled request time out so that later fetches run', async () => {
@@ -79,7 +105,6 @@ describe('useAlertClient fetchWarnings', () => {
     const client = createClient()
 
     const first = client.fetchWarnings()
-    expect(client.fetchWarnings()).toBeUndefined()
 
     await vi.advanceTimersByTimeAsync(FETCH_TIMEOUT_MS)
     await first
