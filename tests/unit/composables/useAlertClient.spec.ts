@@ -114,4 +114,69 @@ describe('useAlertClient fetchWarnings', () => {
     await client.fetchWarnings()
     expect(fetchMock).toHaveBeenCalledTimes(8)
   })
+
+  it('keeps the previous data when the network fails', async () => {
+    fetchMock.mockImplementation(validResponse)
+    const client = createClient()
+    await client.fetchWarnings()
+    const previousData = client.warningsData.value
+    const previousUpdatedAt = client.updatedAt.value
+
+    fetchMock.mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch'))
+    )
+    await client.fetchWarnings()
+
+    expect(client.warningsData.value).toBe(previousData)
+    expect(client.updatedAt.value).toBe(previousUpdatedAt)
+    expect(client.refreshedAt.value).toBeNull()
+    expect(client.loading.value).toBe(-1)
+  })
+
+  it('keeps the previous data when only one request fails', async () => {
+    fetchMock.mockImplementation(validResponse)
+    const client = createClient()
+    await client.fetchWarnings()
+    const previousData = client.warningsData.value
+
+    fetchMock.mockImplementation((url: string) =>
+      typeNameOf(url) === 'flood_finland_active_all'
+        ? Promise.reject(new TypeError('Failed to fetch'))
+        : validResponse(url)
+    )
+    await client.fetchWarnings()
+
+    expect(client.warningsData.value).toBe(previousData)
+    expect(client.loading.value).toBe(-1)
+  })
+
+  it('does not store the JSON body of an HTTP error as data', async () => {
+    fetchMock.mockImplementation((url: string) =>
+      typeNameOf(url) === 'weather_finland_active_all'
+        ? jsonResponse({ error: 'Service Unavailable' }, 503)
+        : validResponse(url)
+    )
+    const client = createClient()
+
+    await client.fetchWarnings()
+
+    expect(client.warningsData.value).toBeNull()
+    expect(client.updatedAt.value).toBeNull()
+    expect(client.loading.value).toBe(-1)
+  })
+
+  it('replaces the data after a failed fetch when the next one succeeds', async () => {
+    fetchMock.mockImplementation(() =>
+      jsonResponse({ error: 'Service Unavailable' }, 503)
+    )
+    const client = createClient()
+    await client.fetchWarnings()
+
+    fetchMock.mockImplementation(validResponse)
+    await client.fetchWarnings()
+
+    expect(Object.keys(client.warningsData.value ?? {})).toHaveLength(4)
+    expect(client.updatedAt.value).not.toBeNull()
+    expect(client.loading.value).toBe(1)
+  })
 })

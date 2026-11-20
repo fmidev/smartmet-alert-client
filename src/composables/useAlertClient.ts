@@ -127,7 +127,13 @@ const fetchJson = (url: string): Promise<unknown> => {
     }, FETCH_TIMEOUT_MS)
   })
   const request = crossFetch(url, { signal: controller.signal }).then(
-    (response) => response.json() as Promise<unknown>
+    (response) => {
+      // The body of an error response, even if it is JSON, is not data
+      if (!response.ok) {
+        throw new Error(`Request failed with HTTP ${response.status}: ${url}`)
+      }
+      return response.json() as Promise<unknown>
+    }
   )
   return Promise.race([request, timeout]).finally(() => {
     clearTimeout(timeoutId)
@@ -330,27 +336,36 @@ export function useAlertClient(
       [`${baseUrl.value}${floodWarningsQuery.value}`, FLOOD_WARNINGS_TYPE],
     ])
 
-    const responseData: Record<string, unknown> = {}
-
     return Promise.allSettled(
       [...queries.keys()].map((queryUrl) =>
         fetchJson(appendCacheBuster(queryUrl))
-          .then((json: unknown) => {
-            const currentTimeMs = Date.now()
-            if (updatedAt.value != null) {
-              refreshedAt.value = currentTimeMs
-            }
-            updatedAt.value = currentTimeMs
-            responseData[queries.get(queryUrl)!] = json
-          })
-          .catch((error: Error) => {
-            loading.value = -1
-            console.log(error)
-          })
       )
     )
-      .then(() => {
-        warningsData.value = responseData as WarningsData
+      .then((results) => {
+        const failures = results.filter(
+          (result): result is PromiseRejectedResult =>
+            result.status === 'rejected'
+        )
+        if (failures.length > 0) {
+          // Partial data would show missing warnings as if there were none,
+          // so the previous data is kept and the error is shown
+          failures.forEach((failure) => console.log(failure.reason))
+          loading.value = -1
+          return
+        }
+        const types = [...queries.values()]
+        const responseData = Object.fromEntries(
+          results.map((result, index) => [
+            types[index],
+            (result as PromiseFulfilledResult<unknown>).value,
+          ])
+        )
+        const currentTimeMs = Date.now()
+        if (updatedAt.value != null) {
+          refreshedAt.value = currentTimeMs
+        }
+        updatedAt.value = currentTimeMs
+        warningsData.value = responseData as unknown as WarningsData
       })
       .finally(() => {
         fetchInProgress.value = false
