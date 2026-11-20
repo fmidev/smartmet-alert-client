@@ -822,13 +822,15 @@ export function processWarnings(
       | GeoJSONFeatureCollection
       | undefined
 
-    if (warningData == null) {
+    // Data without the features, such as an error response, is not shown as
+    // if there were no warnings
+    if (!Array.isArray(warningData?.features)) {
       ctx.handleError(`Missing data: ${warningType}`)
       ctx.onDataError()
       continue
     }
 
-    const features = warningData.features ?? []
+    const features = warningData.features
 
     for (const warning of features) {
       if (
