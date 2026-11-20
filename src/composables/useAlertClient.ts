@@ -108,6 +108,32 @@ const FLOOD_SUPPORTED_SEVERITIES = ['moderate', 'severe', 'extreme'] as const
 const QUERY_PREFIX =
   '?service=WFS&version=1.0.0&request=GetFeature&maxFeatures=1000&outputFormat=application%2Fjson&typeName='
 
+/** Time after which a request, including reading its response, fails */
+export const FETCH_TIMEOUT_MS = 30000
+
+/**
+ * Fetch JSON so that the request fails after a timeout. Otherwise a stalled
+ * request could block all later updates.
+ */
+const fetchJson = (url: string): Promise<unknown> => {
+  const controller = new AbortController()
+  let timeoutId: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort()
+      reject(
+        new Error(`Request timed out after ${FETCH_TIMEOUT_MS} ms: ${url}`)
+      )
+    }, FETCH_TIMEOUT_MS)
+  })
+  const request = crossFetch(url, { signal: controller.signal }).then(
+    (response) => response.json() as Promise<unknown>
+  )
+  return Promise.race([request, timeout]).finally(() => {
+    clearTimeout(timeoutId)
+  })
+}
+
 // ============================================================================
 // Composable
 // ============================================================================
@@ -307,23 +333,20 @@ export function useAlertClient(
     const responseData: Record<string, unknown> = {}
 
     return Promise.allSettled(
-      [...queries.keys()].map(async (queryUrl) =>
-        crossFetch(appendCacheBuster(queryUrl)).then((response) =>
-          response
-            .json()
-            .then((json: unknown) => {
-              const currentTimeMs = Date.now()
-              if (updatedAt.value != null) {
-                refreshedAt.value = currentTimeMs
-              }
-              updatedAt.value = currentTimeMs
-              responseData[queries.get(queryUrl)!] = json
-            })
-            .catch((error: Error) => {
-              loading.value = -1
-              console.log(error)
-            })
-        )
+      [...queries.keys()].map((queryUrl) =>
+        fetchJson(appendCacheBuster(queryUrl))
+          .then((json: unknown) => {
+            const currentTimeMs = Date.now()
+            if (updatedAt.value != null) {
+              refreshedAt.value = currentTimeMs
+            }
+            updatedAt.value = currentTimeMs
+            responseData[queries.get(queryUrl)!] = json
+          })
+          .catch((error: Error) => {
+            loading.value = -1
+            console.log(error)
+          })
       )
     )
       .then(() => {
