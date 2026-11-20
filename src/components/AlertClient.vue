@@ -351,6 +351,9 @@ const toContentClicked = () => {
 
 const createDataForChildren = () => {
   if (props.warningsData != null) {
+    // The errors of the previous data no longer apply, and processing the new
+    // data reports its own errors
+    errors.value = []
     const result = handleMapWarnings(props.warningsData)
     warnings.value = result.warnings
     days.value = result.days

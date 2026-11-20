@@ -414,6 +414,51 @@ describe('AlertClient.vue', () => {
       expect(vm.errors.filter((e: string) => e === testError).length).toBe(1)
     })
 
+    it('clears the errors of the previous data when new data arrives', async () => {
+      const updateTime = Date.parse('2025-10-31T12:00:00Z')
+      wrapper = mount(AlertClient, {
+        props: {
+          warningsData: {
+            weather_update_time: { type: 'FeatureCollection', features: [] },
+          } as unknown as WarningsData,
+          currentTime: updateTime,
+          language: 'fi' as Language,
+        },
+      })
+      await flushPromises()
+
+      const vm = wrapper.vm as ComponentInstance
+      expect(vm.errors).toContain('weather_update_time')
+      expect(vm.errors).toContain('Missing data: weather_finland_active_all')
+      expect(
+        wrapper.find('#fmi-warnings-errors').classes('weather_update_time')
+      ).toBe(true)
+
+      await wrapper.setProps({ warningsData: mockWarningsData })
+      await flushPromises()
+
+      expect(vm.errors).toEqual([])
+      expect(wrapper.find('#fmi-warnings-errors').classes()).toEqual([])
+    })
+
+    it('keeps the errors that still apply to new data', async () => {
+      wrapper = mount(AlertClient, {
+        props: {
+          warningsData: mockWarningsData,
+          currentTime: Date.parse('2025-11-30T12:00:00Z'),
+          language: 'fi' as Language,
+        },
+      })
+      await flushPromises()
+
+      await wrapper.setProps({ warningsData: { ...mockWarningsData } })
+      await flushPromises()
+
+      expect((wrapper.vm as ComponentInstance).errors).toContain(
+        'weather_update_time_outdated'
+      )
+    })
+
     it('should handle null warnings data gracefully', async () => {
       wrapper = mount(AlertClient, {
         props: {
