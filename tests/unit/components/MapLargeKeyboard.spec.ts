@@ -387,6 +387,67 @@ describe('MapLarge keyboard use', () => {
     expect(document.activeElement).toBe(wrapper.find('div.map-large').element)
   })
 
+  it('keeps the focus in the map while new warnings load and returns it to the region', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const map = wrapper.find('div.map-large').element
+    const region = regionsInOrder(wrapper)[3]!
+    const regionId = region.attributes('data-region')
+    ;(region.element as SVGPathElement).focus()
+
+    await wrapper.setProps({ loading: true })
+    await nextTick()
+    expect(wrapper.findAll('path.region-path')).toHaveLength(0)
+    expect(document.activeElement).toBe(map)
+
+    await wrapper.setProps({ loading: false })
+    await nextTick()
+    const redrawn = wrapper.find(`path.region-path[data-region="${regionId}"]`)
+    expect(redrawn.element).not.toBe(region.element)
+    expect(document.activeElement).toBe(redrawn.element)
+
+    // The arrow keys go on from the region
+    await redrawn.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(regionsInOrder(wrapper)[4]!.element)
+  })
+
+  it('returns the focus to the region of a popup that closed for new warnings', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = regionsInOrder(wrapper)[0]!
+    const regionId = region.attributes('data-region')
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    const { warnings } = wrapper.props() as { warnings: unknown }
+
+    await wrapper.setProps({ loading: true, warnings: null })
+    await nextTick()
+    expect(document.activeElement).toBe(wrapper.find('div.map-large').element)
+
+    await wrapper.setProps({ loading: false, warnings })
+    await nextTick()
+    expect(document.activeElement).toBe(
+      wrapper.find(`path.region-path[data-region="${regionId}"]`).element
+    )
+  })
+
+  it('leaves the focus alone after loading when it has left the map', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = regionsInOrder(wrapper)[0]!
+    ;(region.element as SVGPathElement).focus()
+    await wrapper.setProps({ loading: true })
+    await nextTick()
+    const outside = document.createElement('button')
+    document.body.appendChild(outside)
+    outside.focus()
+
+    await wrapper.setProps({ loading: false })
+    await nextTick()
+    expect(document.activeElement).toBe(outside)
+    outside.remove()
+  })
+
   it('closes the popup from its button with the keyboard', async () => {
     wrapper = mountMap()
     await nextTick()

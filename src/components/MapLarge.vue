@@ -509,6 +509,9 @@ export default defineComponent({
       popupWarnings: [] as PopupWarning[],
       // Identifier of the region whose popup is open
       popupOpener: null as string | null,
+      // Identifier of the region that had the focus when new warnings
+      // started to load
+      loadingFocus: null as string | null,
       strokeOpacity: '0.5' as string,
       panzoom: null as PanzoomObject | null,
     }
@@ -971,13 +974,38 @@ export default defineComponent({
       this.$nextTick(() => {
         const active = document.activeElement
         if (active != null && active !== document.body) return
-        const root = this.$el as HTMLElement
-        const region = (
-          Array.from(
-            root.querySelectorAll('path.region-path[role="button"]')
-          ) as SVGPathElement[]
-        ).find((path) => path.getAttribute('data-region') === regionId)
-        ;(region ?? root).focus({ preventScroll: true })
+        const region = this.findRegion(regionId)
+        if (!region && this.loading) {
+          // The region returns when the new warnings are drawn
+          this.loadingFocus = regionId
+        }
+        ;(region ?? (this.$el as HTMLElement)).focus({ preventScroll: true })
+      })
+    },
+    loading(isLoading: boolean): void {
+      const root = this.$el as HTMLElement
+      if (isLoading) {
+        // The regions are not drawn while new warnings are loading. The
+        // watcher runs before they are removed, so the focus is still on
+        // the region, and it is kept in the map until the region returns.
+        const active = document.activeElement
+        if (
+          active instanceof SVGElement &&
+          active.classList.contains('region-path') &&
+          root.contains(active)
+        ) {
+          this.loadingFocus = active.getAttribute('data-region')
+          root.focus({ preventScroll: true })
+        }
+        return
+      }
+      const regionId = this.loadingFocus
+      this.loadingFocus = null
+      if (regionId == null) return
+      this.$nextTick(() => {
+        // The user may have moved the focus elsewhere meanwhile
+        if (document.activeElement !== root) return
+        this.findRegion(regionId)?.focus({ preventScroll: true })
       })
     },
     scale(): void {
@@ -1169,6 +1197,18 @@ export default defineComponent({
      */
     regionButton(path: PathData): Record<string, string> | undefined {
       return this.regionButtons[path.dataRegion ?? '']
+    },
+    /**
+     * The drawn region that can be reached with the keyboard
+     */
+    findRegion(regionId: string): SVGPathElement | undefined {
+      return (
+        Array.from(
+          (this.$el as HTMLElement).querySelectorAll(
+            'path.region-path[role="button"]'
+          )
+        ) as SVGPathElement[]
+      ).find((path) => path.getAttribute('data-region') === regionId)
     },
     /**
      * Keeps a mouse press from moving the focus to the map or to a region.
