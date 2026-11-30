@@ -1430,6 +1430,12 @@ export default defineComponent({
     },
     closeTooltip(event: Event): void {
       event.preventDefault()
+      // A mouse click focuses the close button too, but the focus must not
+      // move to the region and take the arrow keys from the scrolling of the
+      // page. A click from the keyboard or a screen reader has no click count.
+      if ((event as MouseEvent).detail > 0) {
+        this.popupOpener = null
+      }
       this.showTooltip = false
     },
     moveWest(event: KeyboardEvent): void {

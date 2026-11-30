@@ -347,6 +347,36 @@ describe('MapLarge keyboard use', () => {
     expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
   })
 
+  it('does not move the focus to the region when the popup is closed with a mouse', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    await click(region.element, { clientX: 100, clientY: 100, detail: 1 })
+    const closer = wrapper.find('#day-map-large-base-popup-closer')
+    // A mouse press focuses the button in Chromium and Firefox
+    ;(closer.element as HTMLButtonElement).focus()
+
+    await click(closer.element, { clientX: 120, clientY: 90, detail: 1 })
+    await nextTick()
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
+    expect(document.activeElement).not.toBe(region.element)
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('returns the focus to the region when the popup is closed by a screen reader', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    await region.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    const closer = wrapper.find('#day-map-large-base-popup-closer')
+    expect(document.activeElement).toBe(closer.element)
+
+    await click(closer.element, { detail: 0 })
+    await nextTick()
+    expect(document.activeElement).toBe(region.element)
+  })
+
   it('leaves the focus and the arrow keys alone when a region is clicked', async () => {
     wrapper = mountMap()
     await nextTick()
