@@ -202,6 +202,20 @@ describe('MapLarge keyboard use', () => {
     expect(document.activeElement).toBe(regions[regions.length - 1]!.element)
   })
 
+  it('moves from the map itself to the last region with the up and left arrows', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const map = wrapper.find('div.map-large')
+    const regions = regionsInOrder(wrapper)
+    const last = regions[regions.length - 1]!.element
+
+    for (const key of ['ArrowUp', 'ArrowLeft']) {
+      ;(map.element as HTMLElement).focus()
+      await map.trigger('keydown', { key })
+      expect(document.activeElement).toBe(last)
+    }
+  })
+
   // The regions are drawn in groups by their colors, and that order would
   // jump across the map and change with the warnings
   it('moves between the regions in the order of their identifiers', async () => {

@@ -1223,8 +1223,13 @@ export default defineComponent({
           break
         case 'ArrowUp':
         case 'ArrowLeft':
+          // From the map itself the previous region is the last one
           this.focusRegion(
-            regions[(current - 1 + regions.length) % regions.length]
+            regions[
+              current < 0
+                ? regions.length - 1
+                : (current - 1 + regions.length) % regions.length
+            ]
           )
           event.preventDefault()
           break
