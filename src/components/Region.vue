@@ -9,7 +9,7 @@
       :aria-label="ariaButton"
       @click="onRegionToggle">
       <div class="region-header">
-        <span class="region-item-text">
+        <span :id="`accordion-name-${code}`" class="region-item-text">
           {{ regionName }}
         </span>
         <div>
@@ -27,7 +27,7 @@
   <div
     :id="`accordion-section-${code}`"
     role="region"
-    :aria-labelledby="`accordion-${code}`"
+    :aria-labelledby="`accordion-name-${code}`"
     class="accordion-panel"
     :hidden="open ? undefined : ''">
     <div v-if="opened" class="current-description">

@@ -407,6 +407,25 @@ describe('Region.vue', () => {
       const panel = wrapper.find('.accordion-panel')
       expect(panel.attributes('role')).toBe('region')
     })
+
+    it('should name the panel with the name of the region only', () => {
+      wrapper = mount(Region, {
+        props: {
+          code: 'county.1',
+          name: 'Uusimaa',
+          language: 'fi' as Language,
+        },
+      })
+
+      const panel = wrapper.find('.accordion-panel')
+      const labelId = panel.attributes('aria-labelledby')!
+      const label = wrapper.find(`[id="${labelId}"]`)
+      expect(label.exists()).toBe(true)
+      expect(label.text()).toBe('Uusimaa')
+      expect(
+        wrapper.find('.accordion-trigger').attributes('aria-label')
+      ).not.toBe('Uusimaa')
+    })
   })
 
   describe('CSS classes', () => {
