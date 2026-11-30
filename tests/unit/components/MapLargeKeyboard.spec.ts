@@ -411,6 +411,29 @@ describe('MapLarge keyboard use', () => {
     expect(document.activeElement).toBe(regionsInOrder(wrapper)[4]!.element)
   })
 
+  it('keeps the focus on a region that is drawn again as a new element', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    // A land region with a warning is drawn in another group of the map when
+    // its warning level changes, as when new warnings arrive
+    const region = wrapper
+      .findAll('path.region-path[role="button"]')
+      .find(
+        (r) =>
+          r.attributes('data-region')!.startsWith('county.') &&
+          Number(r.attributes('data-severity')) > 0
+      )!
+    const regionId = region.attributes('data-region')
+    ;(region.element as SVGPathElement).focus()
+
+    await wrapper.setProps({ visibleWarnings: [] })
+    await nextTick()
+    const redrawn = wrapper.find(`path.region-path[data-region="${regionId}"]`)
+    expect(redrawn.element).not.toBe(region.element)
+    expect(redrawn.attributes('data-severity')).toBe('0')
+    expect(document.activeElement).toBe(redrawn.element)
+  })
+
   it('returns the focus to the region of a popup that closed for new warnings', async () => {
     wrapper = mountMap()
     await nextTick()
