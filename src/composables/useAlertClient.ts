@@ -10,7 +10,15 @@
  * Components using this composable must provide:
  * - Props with appropriate types
  */
-import { ref, shallowRef, computed, type Ref, type ComputedRef } from 'vue'
+import {
+  ref,
+  shallowRef,
+  computed,
+  getCurrentScope,
+  onScopeDispose,
+  type Ref,
+  type ComputedRef,
+} from 'vue'
 import crossFetch from 'cross-fetch'
 import { useConfig } from '@/composables/useConfig'
 import { parseDateInTimeZone } from '@/composables/useTimeZone'
@@ -178,6 +186,14 @@ export function useAlertClient(
   const fetchInProgress = ref<boolean>(false)
   // Whether a fetch was requested while another was in progress
   let fetchRequested = false
+  // Whether the owner, for example the component, has been unmounted
+  let disposed = false
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      disposed = true
+      fetchRequested = false
+    })
+  }
 
   // -------------------------------------------------------------------------
   // Helper: CAP Language mapping
@@ -380,7 +396,7 @@ export function useAlertClient(
         fetchInProgress.value = false
       })
       .then(() => {
-        if (fetchRequested) {
+        if (fetchRequested && !disposed) {
           fetchRequested = false
           return fetchWarnings()
         }

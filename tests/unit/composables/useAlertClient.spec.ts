@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { effectScope, ref } from 'vue'
 
 const fetchMock = vi.fn()
 vi.mock('cross-fetch', () => ({
@@ -69,6 +69,19 @@ describe('useAlertClient fetchWarnings', () => {
     await first
 
     expect(fetchMock).toHaveBeenCalledTimes(8)
+  })
+
+  it('does not fetch the requested warnings after the owner is disposed', async () => {
+    fetchMock.mockImplementation(validResponse)
+    const scope = effectScope()
+    const client = scope.run(createClient)!
+
+    const first = client.fetchWarnings()
+    client.fetchWarnings()
+    scope.stop()
+    await first
+
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
   it('fetches the warnings requested during a stalled request after it times out', async () => {
