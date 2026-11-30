@@ -337,6 +337,23 @@ describe('Days.vue', () => {
       )
       expect(buttons[2]!.attributes('aria-label')).toContain('Lauantai 2.')
     })
+
+    it('should tell that the warnings are being loaded before the days are known', () => {
+      wrapper = mount(Days, {
+        props: {
+          input: [],
+          regions: [],
+          geometryId: 2021,
+          loading: true,
+          language: 'fi' as Language,
+        },
+      })
+
+      const labels = wrapper
+        .findAll('button[role="tab"]')
+        .map((button) => button.attributes('aria-label'))
+      expect(labels).toEqual(Array(5).fill('Ladataan varoituksia'))
+    })
   })
 
   describe('Additional keyboard navigation', () => {

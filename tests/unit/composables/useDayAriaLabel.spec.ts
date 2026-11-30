@@ -79,4 +79,11 @@ describe('dayAriaLabel', () => {
     expect(label).toContain('zero land areas and')
     expect(label.endsWith('zero sea areas.')).toBe(true)
   })
+
+  it('tells that the warnings are being loaded before the day is known', () => {
+    expect(dayAriaLabel(undefined, undefined, t)).toBe('Loading warnings')
+    expect(dayAriaLabel(undefined, regions(0, 0), translator(fi))).toBe(
+      'Ladataan varoituksia'
+    )
+  })
 })
