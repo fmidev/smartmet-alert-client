@@ -1,6 +1,6 @@
 {
   "name": "@fmidev/smartmet-alert-client",
-  "version": "4.7.69",
+  "version": "4.7.70",
   "description": "Web application for viewing weather and flood alerts",
   "author": "Finnish Meteorological Institute",
   "license": "MIT",
@@ -101,7 +101,7 @@
   "homepage": "https://github.com/fmidev/smartmet-alert-client#readme",
   "engines": {
     "npm": ">=10.9.7",
-    "node": ">=26.0.0"
+    "node": ">=22.22.2"
   },
   "keywords": [
     "smartmet",
