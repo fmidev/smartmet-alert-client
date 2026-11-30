@@ -324,6 +324,8 @@ export function useAlertClient(
     }
 
     fetchInProgress.value = true
+    // Whether the warnings shown before this fetch are valid
+    const previousShown = warningsData.value != null && loading.value !== -1
     loading.value = 1
 
     if (debugMode?.value) {
@@ -353,9 +355,11 @@ export function useAlertClient(
         )
         if (failures.length > 0) {
           // Partial data would show missing warnings as if there were none,
-          // so the previous data is kept and the error is shown
+          // so the previous data is kept. The previous warnings stay visible
+          // together with their own update time, and only without them the
+          // error is shown.
           failures.forEach((failure) => console.log(failure.reason))
-          loading.value = -1
+          loading.value = previousShown ? 0 : -1
           return
         }
         const types = [...queries.values()]

@@ -155,7 +155,7 @@ describe('useAlertClient fetchWarnings', () => {
     expect(client.warningsData.value).toBe(previousData)
     expect(client.updatedAt.value).toBe(previousUpdatedAt)
     expect(client.refreshedAt.value).toBeNull()
-    expect(client.loading.value).toBe(-1)
+    expect(client.loading.value).toBe(0)
   })
 
   it('keeps the previous data when only one request fails', async () => {
@@ -172,6 +172,21 @@ describe('useAlertClient fetchWarnings', () => {
     await client.fetchWarnings()
 
     expect(client.warningsData.value).toBe(previousData)
+    expect(client.loading.value).toBe(0)
+  })
+
+  it('shows the error when a fetch fails after invalid data', async () => {
+    fetchMock.mockImplementation(validResponse)
+    const client = createClient()
+    await client.fetchWarnings()
+    // The processing of the data failed
+    client.onLoaded(-1)
+
+    fetchMock.mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch'))
+    )
+    await client.fetchWarnings()
+
     expect(client.loading.value).toBe(-1)
   })
 
