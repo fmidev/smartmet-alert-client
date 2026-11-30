@@ -17,14 +17,16 @@
  * three translations).
  *
  * Run with:
- *   npx vite-node scripts/build-cap-scenarios.ts
+ *   node scripts/build-cap-scenarios.ts
+ * (Node runs TypeScript by stripping the types, so the relative imports
+ * have the .ts extension)
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { convertCapAtomToWarningsData } from './capToWfs'
-import { convertSykeCapToWarningsData } from './sykeToWfs'
+import { convertCapAtomToWarningsData } from './capToWfs.ts'
+import { convertSykeCapToWarningsData } from './sykeToWfs.ts'
 import type { WarningsData } from '../src/types'
 
 const REPO_ROOT = process.cwd()
@@ -221,7 +223,7 @@ const ADDITIONAL_DATES: Array<{
 
   // Today's live snapshot: whatever FMI was publishing on the day the
   // scenario set was last rebuilt. Auto-detect picks the most recent
-  // afternoon timestamp. Rerun `npx vite-node scripts/build-cap-scenarios.ts`
+  // afternoon timestamp. Rerun `node scripts/build-cap-scenarios.ts`
   // to refresh, then update snapshots with `npx vitest -u`.
   { year: '2026', dayDir: '04-22', label: '2026-04-22 — live capture', description: 'Most recent FMI snapshot at build time' },
 ]

@@ -35,7 +35,7 @@
 import { DOMParser } from '@xmldom/xmldom'
 import xpath from 'xpath'
 
-import geometryData from '../src/data/geometries.json'
+import geometryData from '../src/data/geometries.json' with { type: 'json' }
 import type {
   GeoJSONFeature,
   GeoJSONFeatureCollection,
