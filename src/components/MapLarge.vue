@@ -514,6 +514,16 @@ export default defineComponent({
     }
   },
   computed: {
+    /**
+     * Places of the regions in the order of the arrow keys, which is the
+     * order of the region identifiers and does not depend on the colors in
+     * which the regions are drawn
+     */
+    regionOrder(): Map<string, number> {
+      return new Map(
+        (this.regionIds as string[]).map((regionId, index) => [regionId, index])
+      )
+    },
     moveStep(): number {
       return 25
     },
@@ -1195,9 +1205,14 @@ export default defineComponent({
         target.classList.contains('region-path') &&
         target.getAttribute('role') === 'button'
       if (!isMap && !isRegion) return
-      const regions = Array.from(
-        this.$el.querySelectorAll('path.region-path[role="button"]')
-      ) as SVGPathElement[]
+      const order = this.regionOrder
+      const place = (path: SVGPathElement): number =>
+        order.get(path.getAttribute('data-region') ?? '') ?? order.size
+      const regions = (
+        Array.from(
+          this.$el.querySelectorAll('path.region-path[role="button"]')
+        ) as SVGPathElement[]
+      ).sort((a, b) => place(a) - place(b))
       if (regions.length === 0) return
       const current = isRegion ? regions.indexOf(target as SVGPathElement) : -1
       switch (event.key) {

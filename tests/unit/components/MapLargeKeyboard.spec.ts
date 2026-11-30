@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { mount, VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, mount, VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
 // The map is attached to the document so that the focus can be followed, and
@@ -24,6 +24,7 @@ vi.mock('@panzoom/panzoom', () => ({
 }))
 
 import MapLarge from '@/components/MapLarge.vue'
+import { useConfig } from '@/composables/useConfig'
 import { processWarnings } from '@/composables/useWarningsProcessor'
 import type { DayRegions } from '@/types'
 
@@ -55,6 +56,19 @@ function mountMap(scenarioNumber = 1): VueWrapper {
     },
   })
   return wrapper
+}
+
+// The regions that can be reached with the keyboard in the order of the
+// arrow keys, which is the order of the region identifiers
+function regionsInOrder(wrapper: VueWrapper): DOMWrapper<Element>[] {
+  const { regionIds } = useConfig()
+  return wrapper
+    .findAll('path.region-path[role="button"]')
+    .sort(
+      (a, b) =>
+        regionIds.indexOf(a.attributes('data-region')!) -
+        regionIds.indexOf(b.attributes('data-region')!)
+    )
 }
 
 describe('MapLarge keyboard use', () => {
@@ -153,7 +167,7 @@ describe('MapLarge keyboard use', () => {
 
     // Walking through the whole map never stops at one of them
     const map = wrapper.find('div.map-large')
-    const drawn = wrapper.findAll('path.region-path[role="button"]')
+    const drawn = regionsInOrder(wrapper)
     await map.trigger('keydown', { key: 'ArrowDown' })
     for (let i = 0; i < drawn.length; i++) {
       const focused = document.activeElement as SVGPathElement
@@ -173,7 +187,7 @@ describe('MapLarge keyboard use', () => {
     wrapper = mountMap()
     await nextTick()
     const map = wrapper.find('div.map-large')
-    const regions = wrapper.findAll('path.region-path[role="button"]')
+    const regions = regionsInOrder(wrapper)
 
     await map.trigger('keydown', { key: 'ArrowDown' })
     expect(document.activeElement).toBe(regions[0]!.element)
@@ -186,6 +200,31 @@ describe('MapLarge keyboard use', () => {
 
     await regions[0]!.trigger('keydown', { key: 'ArrowUp' })
     expect(document.activeElement).toBe(regions[regions.length - 1]!.element)
+  })
+
+  // The regions are drawn in groups by their colors, and that order would
+  // jump across the map and change with the warnings
+  it('moves between the regions in the order of their identifiers', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const drawnOrder = wrapper
+      .findAll('path.region-path[role="button"]')
+      .map((region) => region.attributes('data-region'))
+    const keyOrder = regionsInOrder(wrapper).map((region) =>
+      region.attributes('data-region')
+    )
+    expect(keyOrder).not.toEqual(drawnOrder)
+
+    const visited: (string | null)[] = []
+    await wrapper.find('div.map-large').trigger('keydown', { key: 'ArrowDown' })
+    for (let i = 0; i < keyOrder.length; i++) {
+      const focused = document.activeElement as SVGPathElement
+      visited.push(focused.getAttribute('data-region'))
+      focused.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })
+      )
+    }
+    expect(visited).toEqual(keyOrder)
   })
 
   it('does not let the browser scroll the map to the focused region', async () => {
