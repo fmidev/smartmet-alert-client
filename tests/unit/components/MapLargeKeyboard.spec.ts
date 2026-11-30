@@ -477,6 +477,47 @@ describe('MapLarge keyboard use', () => {
     expect(document.activeElement).toBe(document.body)
   })
 
+  it('closes a popup opened with a mouse with Escape', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    await click(region.element, { clientX: 100, clientY: 100, detail: 1 })
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(true)
+    expect(document.activeElement).toBe(document.body)
+
+    const escape = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    })
+    document.body.dispatchEvent(escape)
+    await nextTick()
+    expect(escape.defaultPrevented).toBe(true)
+    expect(wrapper.find('#fmi-warnings-region-tooltip').exists()).toBe(false)
+    // The focus stays where the mouse left it
+    expect(document.activeElement).toBe(document.body)
+
+    // Without a popup Escape belongs to the page
+    const another = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    })
+    document.body.dispatchEvent(another)
+    expect(another.defaultPrevented).toBe(false)
+  })
+
+  it('stops listening to the page when the map is removed with a popup open', async () => {
+    wrapper = mountMap()
+    await nextTick()
+    const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+    await click(region.element, { clientX: 100, clientY: 100, detail: 1 })
+    const removed = vi.spyOn(document, 'removeEventListener')
+    wrapper.unmount()
+    wrapper = null
+    expect(removed).toHaveBeenCalledWith('keydown', expect.any(Function))
+  })
+
   it('returns the focus to the region when the popup is closed by a screen reader', async () => {
     wrapper = mountMap()
     await nextTick()

@@ -960,7 +960,13 @@ export default defineComponent({
   },
   watch: {
     showTooltip(shown: boolean): void {
-      if (shown) return
+      // A popup opened with a mouse does not take the focus into the map,
+      // so its Escape is heard from the whole page
+      if (shown) {
+        document.addEventListener('keydown', this.onDocumentKeydown)
+        return
+      }
+      document.removeEventListener('keydown', this.onDocumentKeydown)
       const regionId = this.popupOpener
       this.popupOpener = null
       const closer = this.$refs.popupCloser as HTMLButtonElement | undefined
@@ -1101,6 +1107,9 @@ export default defineComponent({
       this.$emit('loaded', true)
     }
   },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.onDocumentKeydown)
+  },
   methods: {
     regionClicked(event: MouseEvent): void {
       const target = event.target as SVGPathElement
@@ -1221,6 +1230,18 @@ export default defineComponent({
       if (!target?.closest('button, #fmi-warnings-region-tooltip')) {
         event.preventDefault()
       }
+    },
+    /**
+     * Closes the popup with Escape when the focus is outside the map. Inside
+     * the map the key is handled by onMapKeydown.
+     */
+    onDocumentKeydown(event: KeyboardEvent): void {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const target = event.target as Node | null
+      if (target != null && (this.$el as HTMLElement).contains(target)) return
+      this.showTooltip = false
+      event.preventDefault()
     },
     /**
      * Keyboard use of the map: the up and down arrows move between the
