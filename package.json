@@ -45,7 +45,7 @@
     "@panzoom/panzoom": "4.6.2",
     "@xmldom/xmldom": "0.9.12",
     "cross-fetch": "4.1.0",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "flatbush": "4.6.2",
     "he": "1.2.0",
     "husky": "9.1.7",
