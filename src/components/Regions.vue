@@ -61,13 +61,12 @@
 import { computed, toRef, getCurrentInstance } from 'vue'
 import { useI18n } from '@/composables/useI18n'
 import { useConfig } from '@/composables/useConfig'
-import { REGION_LAND, REGION_SEA } from '@/composables/useUtils'
+import { listedRegions } from '@/composables/useRegionList'
 import Region from './Region.vue'
 import type {
   RegionsData,
   WarningsMap,
   DayRegions,
-  RegionListItem,
   Theme,
   Language,
 } from '@/types'
@@ -144,51 +143,15 @@ const fromSeaToNextContentId = computed<string>(() => {
     : 'fmi-warnings-region-content'
 })
 
-const regions = computed<DayRegions>(() => {
-  const compareRegions = (region1: RegionListItem, region2: RegionListItem) =>
-    region1.regionIndex - region2.regionIndex
-
-  const overriddenRegions = props.parents
-  const overriddenIds = Object.keys(overriddenRegions).filter(
-    (regionId) => overriddenRegions[regionId]?.[props.selectedDay]
+const regions = computed<DayRegions>(() =>
+  listedRegions(
+    props.input[props.selectedDay],
+    props.selectedDay,
+    props.parents,
+    geometries[props.geometryId],
+    coverageCriterion
   )
-
-  const geometryData = geometries[props.geometryId]
-
-  return [REGION_LAND, REGION_SEA].reduce(
-    (regionData, regionType) => {
-      const dayData = props.input[props.selectedDay]
-      if (!dayData) {
-        regionData[regionType as keyof DayRegions] = []
-        return regionData
-      }
-
-      regionData[regionType as keyof DayRegions] = dayData[
-        regionType as keyof DayRegions
-      ].reduce((filteredRegions: RegionListItem[], region) => {
-        const regionGeometry = geometryData?.[region.key]
-        const parentId =
-          regionGeometry && 'parent' in regionGeometry
-            ? regionGeometry.parent
-            : ''
-        if (
-          !overriddenIds.includes(region.key) &&
-          (!parentId || overriddenIds.includes(parentId)) &&
-          region.warnings.some(
-            (warning) => warning.coverage >= coverageCriterion
-          )
-        ) {
-          filteredRegions.push(region)
-        }
-        return filteredRegions
-      }, [])
-
-      regionData[regionType as keyof DayRegions].sort(compareRegions)
-      return regionData
-    },
-    { land: [], sea: [] } as DayRegions
-  )
-})
+)
 
 const anyLandWarnings = computed<boolean>(() => {
   return anyRegionWarnings('land')

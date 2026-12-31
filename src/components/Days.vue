@@ -15,7 +15,7 @@
               type="button"
               role="tab"
               :aria-selected="i === day"
-              :aria-label="dayAriaLabel(input[i], regions?.[i], t)"
+              :aria-label="dayLabels[i]"
               @click="day = i">
               <DaySmall
                 :index="i"
@@ -72,7 +72,9 @@ import {
   getCurrentInstance,
 } from 'vue'
 import { dayAriaLabel } from '@/composables/useDayAriaLabel'
+import { useConfig } from '@/composables/useConfig'
 import { useI18n } from '@/composables/useI18n'
+import { listedRegions } from '@/composables/useRegionList'
 import {
   NARROW_SCREEN_BREAKPOINT,
   NUMBER_OF_DAYS,
@@ -94,6 +96,7 @@ const props = withDefaults(
     timeOffset?: number
     warnings?: WarningsMap | null
     regions?: RegionsData
+    parents?: Record<string, boolean[]>
     geometryId?: number
     loading?: boolean
     theme?: Theme | string
@@ -108,6 +111,7 @@ const props = withDefaults(
     timeOffset: 0,
     warnings: null,
     regions: undefined,
+    parents: () => ({}),
     geometryId: undefined,
     loading: true,
     theme: 'light-theme',
@@ -130,6 +134,7 @@ const emit = defineEmits<{
 // ============================================================================
 
 const { t } = useI18n(toRef(() => props.language))
+const { geometries, defaultGeometryId, coverageCriterion } = useConfig()
 
 // ============================================================================
 // State
@@ -145,6 +150,23 @@ const wrapDates = ref<boolean>(false)
 // ============================================================================
 
 const numberOfDays = computed<number>(() => NUMBER_OF_DAYS)
+
+// The areas are counted as they are listed below the map
+const dayLabels = computed<string[]>(() =>
+  Array.from({ length: numberOfDays.value }, (_, i) =>
+    dayAriaLabel(
+      props.input[i],
+      listedRegions(
+        props.regions?.[i],
+        i,
+        props.parents,
+        geometries[props.geometryId ?? defaultGeometryId],
+        coverageCriterion
+      ),
+      t
+    )
+  )
+)
 
 // ============================================================================
 // Methods

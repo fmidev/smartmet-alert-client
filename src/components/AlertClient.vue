@@ -49,6 +49,7 @@
               :time-offset="timeOffset"
               :warnings="warnings"
               :regions="regions"
+              :parents="parents"
               :geometry-id="geometryId"
               :loading="Boolean(loading)"
               :theme="theme"

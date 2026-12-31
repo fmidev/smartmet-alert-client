@@ -322,7 +322,18 @@ describe('Days.vue', () => {
             weekdayName: ['to', 'pe', 'la', 'su', 'ma'][i]!,
           })),
           regions: [
-            { land: [{ key: 'a' }, { key: 'b' }], sea: [{ key: 'c' }] },
+            {
+              land: ['county.1', 'county.2'].map((key) => ({
+                key,
+                warnings: [{ type: 'wind', identifiers: [], coverage: 1 }],
+              })),
+              sea: [
+                {
+                  key: 'sea_region.B1N',
+                  warnings: [{ type: 'seaWind', identifiers: [], coverage: 1 }],
+                },
+              ],
+            },
             ...mockRegions.slice(1),
           ] as unknown as DayRegions[],
           geometryId: 2021,
