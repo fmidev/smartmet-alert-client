@@ -32,6 +32,51 @@ describe('DayLarge.vue', () => {
     }
   })
 
+  describe('Update time', () => {
+    const day = {
+      weekdayName: 'pe',
+      day: 31,
+      month: 10,
+      year: 2025,
+      severity: 0,
+    } as const
+
+    it('should be shown when it is known', () => {
+      wrapper = mount(DayLarge, {
+        props: {
+          index: 0,
+          input: { ...day, updatedDate: '31.10.2025', updatedTime: '14:00' },
+          language: 'fi',
+        },
+      })
+
+      expect(wrapper.find('.warning-map-updated').text()).toMatch(
+        /^Päivitetty\s*31\.10\.2025\s*klo 14:00$/
+      )
+    })
+
+    it.each([
+      [
+        'the warnings have no update time',
+        { updatedDate: '', updatedTime: '' },
+      ],
+      ['there are no warnings', undefined],
+    ])('should be left out with its title when %s', (_case, updated) => {
+      wrapper = mount(DayLarge, {
+        props: {
+          index: 0,
+          input: updated && { ...day, ...updated },
+          language: 'fi',
+        },
+      })
+
+      const status = wrapper.find('.warning-map-status').text()
+      expect(status).toContain('Varoitukset')
+      expect(status).not.toContain('Päivitetty')
+      expect(status).not.toContain('klo')
+    })
+  })
+
   describe('Component mounting', () => {
     it('should mount with required props', () => {
       wrapper = mount(DayLarge, {

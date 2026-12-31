@@ -7,7 +7,7 @@
           ><br />
           <span v-html="warningsDate"></span>
         </p>
-        <p>
+        <p v-if="updatedDate" class="warning-map-updated">
           <span class="bold-text">{{ updatedTitle }}</span
           ><br />
           {{ updatedDate }}<br />
