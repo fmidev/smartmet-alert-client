@@ -349,6 +349,30 @@ describe('Days.vue', () => {
       expect(buttons[2]!.attributes('aria-label')).toContain('Lauantai 2.')
     })
 
+    it('should name the tabs with their visible time ranges when the days are not static', () => {
+      wrapper = mount(Days, {
+        props: {
+          input: mockDaysInput,
+          regions: mockRegions,
+          geometryId: 2021,
+          staticDays: false,
+          language: 'fi' as Language,
+        },
+      })
+
+      const buttons = wrapper.findAll('button[role="tab"]')
+      expect(buttons[0]!.attributes('aria-label')).toBe(
+        '0...24 h: varoituksia voimassa nollalla maa-alueella ja nollalla merialueella.'
+      )
+      buttons.forEach((button) => {
+        const visibleText = button.find('.date-selector-text').text()
+        expect(visibleText).toMatch(/^\d+\.\.\.\d+ h$/)
+        expect(
+          button.attributes('aria-label')!.startsWith(`${visibleText}: `)
+        ).toBe(true)
+      })
+    })
+
     it('should tell that the warnings are being loaded before the days are known', () => {
       wrapper = mount(Days, {
         props: {

@@ -79,6 +79,7 @@ import { listedRegions } from '@/composables/useRegionList'
 import {
   NARROW_SCREEN_BREAKPOINT,
   NUMBER_OF_DAYS,
+  dayTimeRange,
 } from '@/composables/useUtils'
 import DayLarge from './DayLarge.vue'
 import DaySmall from './DaySmall.vue'
@@ -167,7 +168,10 @@ const dayLabels = computed<string[]>(() =>
         coverageCriterion
       ),
       t,
-      { failed: props.failed }
+      {
+        failed: props.failed,
+        timeRange: props.staticDays ? undefined : dayTimeRange(i),
+      }
     )
   )
 )

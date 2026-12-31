@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import { computed, toRef } from 'vue'
 import { useI18n } from '@/composables/useI18n'
+import { dayTimeRange } from '@/composables/useUtils'
 import MapSmall from './MapSmall.vue'
 import type {
   Day,
@@ -96,14 +97,7 @@ const severity = computed<Severity>(() => {
 
 const date = computed<string>(() => {
   if (!props.staticDays) {
-    const timeRanges = [
-      '0...24 h',
-      '24...48 h',
-      '48...72 h',
-      '72...96 h',
-      '96...120 h',
-    ]
-    return timeRanges[props.index] || ''
+    return dayTimeRange(props.index)
   }
   return props.input?.day != null && props.input?.month != null
     ? `${props.input.day}.${props.input.month}.`

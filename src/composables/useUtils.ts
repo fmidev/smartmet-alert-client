@@ -170,11 +170,18 @@ export function regionsDefault(): RegionsData {
 // ============================================================================
 
 /**
+ * Hours from now that a day covers when the days do not start at midnight
+ */
+export function dayTimeRange(index: number): string {
+  return index >= 0 && index < NUMBER_OF_DAYS
+    ? `${index * 24}...${(index + 1) * 24} h`
+    : ''
+}
+
+/**
  * Format a single time moment as an HTML <time> element
  */
-function formatTimeMoment(
-  moment: TimeZoneMoment,
-): string {
+function formatTimeMoment(moment: TimeZoneMoment): string {
   return `${moment.day}.${moment.month}. ${twoDigits(
     moment.hour
   )}:${twoDigits(moment.minute)}`
@@ -199,9 +206,7 @@ function formatValidInterval(
   startMoment: TimeZoneMoment,
   endMoment: TimeZoneMoment
 ): string {
-  return `${formatTimeMoment(startMoment)} – ${formatTimeMoment(
-    endMoment
-  )}`
+  return `${formatTimeMoment(startMoment)} – ${formatTimeMoment(endMoment)}`
 }
 
 /**

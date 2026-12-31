@@ -6,6 +6,9 @@
  * of the tab button of the day, because a label on a plain element inside the
  * button would not be part of the accessible name of the button.
  *
+ * When the days do not start at midnight, a day is told by its time range, such
+ * as "0...24 h", which is also the visible text of the tab.
+ *
  * Without the day, before the warnings have been loaded, the name tells that
  * the warnings are being loaded, because nothing is known of the day yet, or
  * that loading them failed.
@@ -17,15 +20,17 @@ export function dayAriaLabel(
   input: Day | undefined,
   regions: DayRegions | undefined,
   t: (key: string | null | undefined) => string,
-  { failed = false }: { failed?: boolean } = {}
+  { failed = false, timeRange }: { failed?: boolean; timeRange?: string } = {}
 ): string {
   if (input == null) {
     return t(failed ? 'failed' : 'loading')
   }
   const landCount = regions?.land?.length || 0
   const seaCount = regions?.sea?.length || 0
-  const weekdayKey = `${input.weekdayName}Full`
+  const weekday = t(`${input.weekdayName}Full`)
   const monthName = t(`month${input.month}`)
+  const time =
+    timeRange ?? `${weekday} ${input.day}. ${monthName}${t('monthPartitive')}`
   const inLandCount = `in${landCount}`
   const inSeaCount = `in${seaCount}`
   // One area is in the singular, and zero areas in the plural as the others
@@ -35,8 +40,7 @@ export function dayAriaLabel(
   const seaAreas = `seaArea${pluralSea}`
 
   return (
-    `${t(weekdayKey)} ${input.day}. ${monthName}${t('monthPartitive')}: ` +
-    `${t('warningsInEffect')} ${t(inLandCount)} ${t(landAreas)} ` +
+    `${time}: ${t('warningsInEffect')} ${t(inLandCount)} ${t(landAreas)} ` +
     `${t('and')} ${t(inSeaCount)} ${t(seaAreas)}.`
   )
 }
