@@ -188,6 +188,29 @@ describe('useAlertClient fetchWarnings', () => {
     expect(client.loading.value).toBe(0)
   })
 
+  it.each([
+    [['flood_update_time']],
+    [['weather_update_time', 'flood_update_time']],
+  ])(
+    'shows the warnings when only the requests %s fail',
+    async (failingTypes) => {
+      fetchMock.mockImplementation((url: string) =>
+        failingTypes.includes(typeNameOf(url))
+          ? Promise.reject(new TypeError('Failed to fetch'))
+          : validResponse(url)
+      )
+      const client = createClient()
+
+      await client.fetchWarnings()
+
+      expect(client.loading.value).not.toBe(-1)
+      const types = Object.keys(client.warningsData.value ?? {})
+      expect(types).toContain('weather_finland_active_all')
+      expect(types).toContain('flood_finland_active_all')
+      failingTypes.forEach((type) => expect(types).not.toContain(type))
+    }
+  )
+
   it('shows the error when a fetch fails after invalid data', async () => {
     fetchMock.mockImplementation(validResponse)
     const client = createClient()

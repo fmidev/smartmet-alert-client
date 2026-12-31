@@ -111,6 +111,9 @@ const WEATHER_UPDATED_TYPE = 'weather_update_time'
 const FLOOD_UPDATED_TYPE = 'flood_update_time'
 const WEATHER_WARNINGS_TYPE = 'weather_finland_active_all'
 const FLOOD_WARNINGS_TYPE = 'flood_finland_active_all'
+// Without these requests the warnings can not be shown. The update times are
+// only additional information.
+const REQUIRED_TYPES = [WEATHER_WARNINGS_TYPE, FLOOD_WARNINGS_TYPE]
 const FLOOD_SUPPORTED_SEVERITIES = ['moderate', 'severe', 'extreme'] as const
 
 const QUERY_PREFIX =
@@ -365,32 +368,34 @@ export function useAlertClient(
       )
     )
       .then((results) => {
-        const failures = results.filter(
-          (result): result is PromiseRejectedResult =>
-            result.status === 'rejected'
-        )
-        if (failures.length > 0) {
+        const types = [...queries.values()]
+        const responses: [string, unknown][] = []
+        let requiredFailed = false
+        results.forEach((result, index) => {
+          const type = types[index] as string
+          if (result.status === 'fulfilled') {
+            responses.push([type, result.value])
+          } else {
+            console.log(result.reason)
+            requiredFailed ||= REQUIRED_TYPES.includes(type)
+          }
+        })
+        if (requiredFailed) {
           // Partial data would show missing warnings as if there were none,
           // so the previous data is kept. The previous warnings stay visible
           // together with their own update time, and only without them the
           // error is shown.
-          failures.forEach((failure) => console.log(failure.reason))
           loading.value = previousShown ? 0 : -1
           return
         }
-        const types = [...queries.values()]
-        const responseData = Object.fromEntries(
-          results.map((result, index) => [
-            types[index],
-            (result as PromiseFulfilledResult<unknown>).value,
-          ])
-        )
         const currentTimeMs = Date.now()
         if (updatedAt.value != null) {
           refreshedAt.value = currentTimeMs
         }
         updatedAt.value = currentTimeMs
-        warningsData.value = responseData as unknown as WarningsData
+        warningsData.value = Object.fromEntries(
+          responses
+        ) as unknown as WarningsData
       })
       .finally(() => {
         fetchInProgress.value = false
