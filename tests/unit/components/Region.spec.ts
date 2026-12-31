@@ -181,6 +181,22 @@ describe('Region.vue', () => {
       }
     )
 
+    it('should leave the hyphenation hints out of the button label', () => {
+      wrapper = mount(Region, {
+        props: {
+          name: 'Uusimaa',
+          input: [{ ...mockRegionWarnings[0]!, type: 'rain' }],
+          warnings: { 'test-warning-1': { ...mockWarning, type: 'rain' } },
+          language: 'fi' as Language,
+        },
+      })
+
+      expect(wrapper.find('.accordion-trigger').attributes('aria-label')).toBe(
+        'Näytä alueen Uusimaa voimassaolevat varoitukset. ' +
+          'Sadevaroitus: Vaarallinen.'
+      )
+    })
+
     it('should compute ariaInfo from warnings', () => {
       wrapper = mount(Region, {
         props: {

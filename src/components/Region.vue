@@ -149,12 +149,12 @@ const reducedWarnings = computed<Warning[]>(() => {
 })
 
 const ariaInfo = computed<string[]>(() => {
-  return reducedWarnings.value.map(
-    (warning, index) =>
-      `${index > 0 ? ' ' : ''}${t(warning.type)}: ${t(
-        `warningLevel${warning.severity}`
-      )}.`
-  )
+  return reducedWarnings.value.map((warning, index) => {
+    // The &shy; hyphenation hints would be read aloud in an aria-label
+    const title = t(warning.type).replace(/&shy;/g, '')
+    const level = t(`warningLevel${warning.severity}`)
+    return `${index > 0 ? ' ' : ''}${title}: ${level}.`
+  })
 })
 
 // The label replaces the content of the button, so the warnings of the region
