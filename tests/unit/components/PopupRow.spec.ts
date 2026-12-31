@@ -159,6 +159,78 @@ describe('PopupRow.vue', () => {
     })
   })
 
+  describe('Accessibility', () => {
+    it('should tell the level, type and wind of the warning', () => {
+      wrapper = mount(PopupRow, {
+        props: {
+          input: { ...mockWarning, type: 'seaWind', direction: 90 },
+          language: 'en',
+        },
+      })
+
+      const symbol = wrapper.find('.popup-table-symbol-cell')
+      expect(symbol.attributes('role')).toBe('img')
+      expect(symbol.attributes('aria-label')).toBe(
+        'Dangerous wind warning for sea areas (15 m/s from 270°)'
+      )
+    })
+
+    it('should leave out the hyphenation hints and the missing wind', () => {
+      wrapper = mount(PopupRow, {
+        props: {
+          input: { ...mockWarning, type: 'rain', text: '', severity: 2 },
+          language: 'fi',
+        },
+      })
+
+      expect(
+        wrapper.find('.popup-table-symbol-cell').attributes('aria-label')
+      ).toBe('Mahdollisesti vaarallinen sadevaroitus')
+    })
+
+    it('should give the interval in its spoken form', () => {
+      wrapper = mount(PopupRow, {
+        props: {
+          input: {
+            ...mockWarning,
+            intervalAriaLabel: '31. lokakuuta 14:00 – 31. lokakuuta 18:00',
+          },
+          language: 'fi',
+        },
+      })
+
+      const cell = wrapper.find('.popup-table-text-cell')
+      expect(cell.find('[aria-hidden="true"]').text()).toBe('14:00 – 18:00')
+      expect(cell.find('.visually-hidden').text()).toBe(
+        '31. lokakuuta 14:00 – 31. lokakuuta 18:00'
+      )
+    })
+
+    it('should tell only the text when there are no warnings', () => {
+      wrapper = mount(PopupRow, {
+        props: {
+          input: {
+            type: '',
+            severity: 0,
+            text: '',
+            interval: 'Ei varoituksia',
+          },
+          language: 'fi',
+        },
+      })
+
+      const symbol = wrapper.find('.popup-table-symbol-cell')
+      expect(symbol.attributes('role')).toBeUndefined()
+      expect(symbol.attributes('aria-label')).toBeUndefined()
+      expect(wrapper.find('.popup-table-text-cell').text()).toBe(
+        'Ei varoituksia'
+      )
+      expect(
+        wrapper.find('.popup-table-text-cell [aria-hidden]').exists()
+      ).toBe(false)
+    })
+  })
+
   describe('CSS classes', () => {
     it('should apply severity level class to symbol', () => {
       wrapper = mount(PopupRow, {

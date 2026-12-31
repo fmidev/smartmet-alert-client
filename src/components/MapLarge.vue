@@ -267,7 +267,8 @@
                         <PopupRow
                           v-for="popupWarning in popupWarnings"
                           :key="popupWarning.id"
-                          :input="popupWarning"></PopupRow>
+                          :input="popupWarning"
+                          :language="language"></PopupRow>
                       </div>
                     </div>
                   </div>
@@ -328,6 +329,7 @@ interface PopupWarning {
   direction: number
   text: string
   interval: string
+  intervalAriaLabel?: string
 }
 
 interface PanCoords {
@@ -1148,6 +1150,7 @@ export default defineComponent({
                   direction: warning.direction,
                   text: warning.text != null ? warning.text : '',
                   interval: warning.validInterval,
+                  intervalAriaLabel: warning.validIntervalAriaLabel,
                 })
               }
             })

@@ -195,6 +195,8 @@ export interface WarningIconInput {
 
 export interface PopupRowInput extends WarningIconInput {
   interval: string
+  /** The interval as it is read aloud */
+  intervalAriaLabel?: string
 }
 
 // ============================================================================
