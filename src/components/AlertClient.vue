@@ -308,12 +308,12 @@ const numWarnings = computed(() =>
   warnings.value != null ? Object.keys(warnings.value).length : 0
 )
 
+// The update time may be missing from valid warnings, if only its request
+// failed. Without both it and the warnings there is nothing to explain.
 const validData = computed(
   () =>
-    days.value != null &&
     days.value.length === 5 &&
-    days.value[0]?.updatedDate != null &&
-    days.value[0]?.updatedDate.length > 0
+    (Boolean(days.value[0]?.updatedDate) || props.loading !== -1)
 )
 
 // Methods

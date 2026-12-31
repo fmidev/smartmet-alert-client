@@ -592,6 +592,29 @@ describe('AlertClient.vue', () => {
       expect(typeof vm.toContentText).toBe('string')
     })
 
+    it('should show the legend also without the update times', async () => {
+      const {
+        weather_update_time: _weather,
+        flood_update_time: _flood,
+        ...warningsOnly
+      } = mockWarningsData as unknown as WarningsData
+      wrapper = mount(AlertClient, {
+        props: {
+          warningsData: warningsOnly,
+          currentTime: new Date('2025-10-31T12:00:00Z').getTime(),
+          loading: 0,
+          language: 'fi' as Language,
+        },
+      })
+      const legend = wrapper.findComponent(Legend)
+      expect((wrapper.vm as ComponentInstance).legend).not.toEqual([])
+      expect((legend.element as HTMLElement).style.display).not.toBe('none')
+
+      // Data without warnings either is an error
+      await wrapper.setProps({ warningsData: {}, loading: -1 })
+      expect((legend.element as HTMLElement).style.display).toBe('none')
+    })
+
     it('should compute validData correctly with warnings', async () => {
       wrapper = mount(AlertClient, {
         props: {
