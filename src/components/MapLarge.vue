@@ -11,8 +11,11 @@
     <span id="finland-large-instructions" class="visually-hidden">
       {{ mapInstructionsText }}
     </span>
-    <div v-if="spinnerEnabled && loading" class="spinner-container text-center">
-      <div class="spinner-border" role="status">
+    <!-- After a failure only the status text for screen readers is left -->
+    <div
+      v-if="spinnerEnabled && loading"
+      :class="{ 'spinner-container text-center': !failed }">
+      <div :class="{ 'spinner-border': !failed }" role="status">
         <span class="visually-hidden">{{ loadingText }}</span>
       </div>
     </div>

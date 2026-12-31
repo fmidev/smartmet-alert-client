@@ -180,6 +180,31 @@ describe('MapLarge.vue', () => {
       expect(wrapper.find('.spinner-container').exists()).toBe(true)
     })
 
+    it('should replace the spinner with a status text after a failure', async () => {
+      wrapper = mount(MapLarge, {
+        props: {
+          index: 0,
+          loading: true,
+          spinnerEnabled: true,
+          language: 'en',
+        },
+      })
+      const status = wrapper.find('[role="status"]')
+      expect(status.classes()).toContain('spinner-border')
+
+      await wrapper.setProps({ failed: true })
+      expect(wrapper.find('.spinner-container').exists()).toBe(false)
+      expect(wrapper.find('.spinner-border').exists()).toBe(false)
+      // The same element, so that the change is announced
+      expect(wrapper.find('[role="status"]').element).toBe(status.element)
+      expect(status.find('.visually-hidden').text()).toContain(
+        'An error occurred'
+      )
+
+      await wrapper.setProps({ failed: false })
+      expect(wrapper.find('.spinner-border').exists()).toBe(true)
+    })
+
     it('should hide spinner when spinnerEnabled is false', () => {
       wrapper = mount(MapLarge, {
         props: {
