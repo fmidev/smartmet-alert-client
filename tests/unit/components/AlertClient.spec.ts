@@ -475,6 +475,31 @@ describe('AlertClient.vue', () => {
       expect(wrapper.exists()).toBe(true)
     })
 
+    it('removes the previous warnings when their data is removed', async () => {
+      wrapper = mount(AlertClient, {
+        props: {
+          warningsData: mockWarningsData as unknown as WarningsData,
+          currentTime: new Date('2025-10-31T12:00:00Z').getTime(),
+          loading: 0,
+          language: 'fi' as Language,
+        },
+      })
+      const vm = wrapper.vm as ComponentInstance
+      expect(vm.days).toHaveLength(5)
+      expect(vm.numWarnings).toBeGreaterThan(0)
+
+      await wrapper.setProps({ warningsData: null, loading: -1 })
+
+      expect(vm.numWarnings).toBe(0)
+      expect(vm.days).toEqual([])
+      expect(vm.legend).toEqual([])
+      expect(vm.visibleWarnings).toEqual([])
+      expect(wrapper.findAll('.accordion-trigger')).toHaveLength(0)
+      expect(wrapper.find('.not-ready').text()).toContain(
+        'Varoitusten haussa tapahtui virhe'
+      )
+    })
+
     it('should handle undefined warnings data gracefully', async () => {
       wrapper = mount(AlertClient, {
         props: {

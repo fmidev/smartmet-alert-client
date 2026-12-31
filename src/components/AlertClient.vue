@@ -364,6 +364,16 @@ const createDataForChildren = () => {
     visibleWarnings.value = legend.value
       .filter((legendWarning) => legendWarning.visible)
       .map((legendWarning) => legendWarning.type)
+  } else {
+    // The previous warnings were too old to be shown any more
+    errors.value = []
+    warnings.value = null
+    days.value = []
+    timeOffset.value = 0
+    regions.value = regionsDefault()
+    parents.value = {}
+    legend.value = []
+    visibleWarnings.value = []
   }
 }
 

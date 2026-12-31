@@ -22,7 +22,8 @@ import {
 import crossFetch from 'cross-fetch'
 import { useConfig } from '@/composables/useConfig'
 import { parseDateInTimeZone } from '@/composables/useTimeZone'
-import type { Language, WarningsData } from '@/types'
+import { UPDATE_TIME } from '@/composables/useUtils'
+import type { GeoJSONFeatureCollection, Language, WarningsData } from '@/types'
 
 // ============================================================================
 // Helper Functions (exported for use in components)
@@ -118,6 +119,34 @@ const FLOOD_SUPPORTED_SEVERITIES = ['moderate', 'severe', 'extreme'] as const
 
 const QUERY_PREFIX =
   '?service=WFS&version=1.0.0&request=GetFeature&maxFeatures=1000&outputFormat=application%2Fjson&typeName='
+
+/**
+ * Whether the data is too old to be shown when it can not be refreshed. The
+ * age is counted from the update time that is shown to the user, which is the
+ * latest one, or from the fetch when the data has no update time.
+ */
+const isOutdated = (
+  data: WarningsData,
+  fetchedAt: number | null,
+  maxUpdateDelay: Record<string, number>
+): boolean => {
+  const latest = [WEATHER_UPDATED_TYPE, FLOOD_UPDATED_TYPE]
+    .map((type) => {
+      const collection: GeoJSONFeatureCollection | null | undefined =
+        data[type as keyof WarningsData]
+      const updateTime = collection?.features?.[0]?.properties?.[UPDATE_TIME]
+      return {
+        time: new Date((updateTime as string | null) ?? '').getTime(),
+        maxDelay: maxUpdateDelay[type] ?? 0,
+      }
+    })
+    .filter(({ time }) => Number.isFinite(time))
+    .sort((a, b) => b.time - a.time)[0] ?? {
+    time: fetchedAt ?? 0,
+    maxDelay: Math.min(...Object.values(maxUpdateDelay)),
+  }
+  return Date.now() - latest.time > latest.maxDelay
+}
 
 /** Time after which a request, including reading its response, fails */
 export const FETCH_TIMEOUT_MS = 30000
@@ -383,9 +412,23 @@ export function useAlertClient(
         if (requiredFailed) {
           // Partial data would show missing warnings as if there were none,
           // so the previous data is kept. The previous warnings stay visible
-          // together with their own update time, and only without them the
-          // error is shown.
-          loading.value = previousShown ? 0 : -1
+          // together with their own update time until they are outdated. The
+          // error is shown after that, or if there are no previous warnings.
+          const previousData = warningsData.value
+          if (
+            previousShown &&
+            previousData != null &&
+            !isOutdated(previousData, updatedAt.value, config.maxUpdateDelay)
+          ) {
+            // Processed again with the current time, so that the days change
+            // at midnight and the expired warnings are removed
+            refreshedAt.value = Date.now()
+            warningsData.value = { ...previousData }
+            loading.value = 0
+          } else {
+            warningsData.value = null
+            loading.value = -1
+          }
           return
         }
         const currentTimeMs = Date.now()
