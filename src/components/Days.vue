@@ -50,6 +50,7 @@
             :static-days="staticDays"
             :time-offset="timeOffset"
             :loading="loading"
+            :failed="failed"
             :theme="theme"
             :language="language"
             :spinner-enabled="spinnerEnabled"
@@ -99,6 +100,7 @@ const props = withDefaults(
     parents?: Record<string, boolean[]>
     geometryId?: number
     loading?: boolean
+    failed?: boolean
     theme?: Theme | string
     language?: Language
     spinnerEnabled?: boolean
@@ -114,6 +116,7 @@ const props = withDefaults(
     parents: () => ({}),
     geometryId: undefined,
     loading: true,
+    failed: false,
     theme: 'light-theme',
     language: undefined,
     spinnerEnabled: true,
@@ -163,7 +166,8 @@ const dayLabels = computed<string[]>(() =>
         geometries[props.geometryId ?? defaultGeometryId],
         coverageCriterion
       ),
-      t
+      t,
+      { failed: props.failed }
     )
   )
 )

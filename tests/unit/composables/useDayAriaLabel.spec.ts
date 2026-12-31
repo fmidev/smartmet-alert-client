@@ -86,4 +86,12 @@ describe('dayAriaLabel', () => {
       'Ladataan varoituksia'
     )
   })
+
+  it('tells that loading the warnings failed', () => {
+    expect(dayAriaLabel(undefined, undefined, t, { failed: true })).toBe(
+      en.failed
+    )
+    // A known day is told also after a failure
+    expect(dayAriaLabel(day, undefined, t, { failed: true })).toMatch(/^Monday/)
+  })
 })

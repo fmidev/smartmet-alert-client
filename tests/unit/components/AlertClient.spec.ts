@@ -500,6 +500,24 @@ describe('AlertClient.vue', () => {
       )
     })
 
+    it('tells the failure instead of the loading to screen readers', async () => {
+      wrapper = mount(AlertClient, {
+        props: { warningsData: null, loading: 1, language: 'fi' as Language },
+      })
+      const names = () => [
+        ...wrapper!
+          .findAll('button[role="tab"]')
+          .map((tab) => tab.attributes('aria-label')),
+        wrapper!.find('[role="status"]').text(),
+      ]
+      expect(names()).toEqual(Array(6).fill('Ladataan varoituksia'))
+
+      await wrapper.setProps({ loading: -1 })
+      const failed =
+        'Varoitusten haussa tapahtui virhe. Lataa sivu hetken kuluttua uudelleen.'
+      expect(names()).toEqual(Array(6).fill(failed))
+    })
+
     it('should handle undefined warnings data gracefully', async () => {
       wrapper = mount(AlertClient, {
         props: {

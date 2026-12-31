@@ -365,6 +365,10 @@ export default defineComponent({
       type: Boolean,
       default: true,
     },
+    failed: {
+      type: Boolean,
+      default: false,
+    },
     theme: {
       type: String as PropType<Theme | string>,
       default: 'light-theme',
@@ -551,7 +555,7 @@ export default defineComponent({
       return this.t('moveMap')
     },
     loadingText(): string {
-      return this.t('loading')
+      return this.t(this.failed ? 'failed' : 'loading')
     },
     closeText(): string {
       return this.t('close')

@@ -52,6 +52,7 @@
               :parents="parents"
               :geometry-id="geometryId"
               :loading="Boolean(loading)"
+              :failed="loading === -1"
               :theme="theme"
               :language="language"
               :spinner-enabled="spinnerEnabled"

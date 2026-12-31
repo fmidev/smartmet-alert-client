@@ -21,6 +21,7 @@
         :warnings="warnings"
         :geometry-id="geometryId"
         :loading="loading"
+        :failed="failed"
         :theme="theme"
         :language="language"
         :spinner-enabled="spinnerEnabled"
@@ -56,6 +57,7 @@ const props = withDefaults(
     staticDays?: boolean
     timeOffset?: number
     loading?: boolean
+    failed?: boolean
     theme?: Theme | string
     language?: Language
     spinnerEnabled?: boolean
@@ -69,6 +71,7 @@ const props = withDefaults(
     staticDays: true,
     timeOffset: 0,
     loading: true,
+    failed: false,
     theme: undefined,
     language: undefined,
     spinnerEnabled: true,
