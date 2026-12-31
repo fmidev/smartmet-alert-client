@@ -11,6 +11,7 @@ import { nextTick } from 'vue'
 // The map is attached to the document so that the focus can be followed, and
 // then the component sets up Panzoom, which needs a real layout
 const panzoomPan = vi.hoisted(() => vi.fn())
+const panState = vi.hoisted(() => ({ x: 0, y: 0 }))
 vi.mock('@panzoom/panzoom', () => ({
   default: () => ({
     zoom: () => {},
@@ -18,7 +19,7 @@ vi.mock('@panzoom/panzoom', () => ({
     reset: () => {},
     setOptions: () => {},
     getScale: () => 1,
-    getPan: () => ({ x: 0, y: 0 }),
+    getPan: () => ({ ...panState }),
     destroy: () => {},
   }),
 }))
@@ -77,7 +78,8 @@ describe('MapLarge keyboard use', () => {
   afterEach(() => {
     wrapper?.unmount()
     wrapper = null
-    panzoomPan.mockClear()
+    panzoomPan.mockReset()
+    Object.assign(panState, { x: 0, y: 0 })
     vi.restoreAllMocks()
   })
 
@@ -318,6 +320,42 @@ describe('MapLarge keyboard use', () => {
       wrapper.find('#day-map-large-base-popup-closer').element
     )
   })
+
+  it.each([
+    // The region comes to the middle of the visible map
+    [730, 220, 275],
+    // The limit of panning, 275, stops the region 50 px below the middle
+    [925, 220, 325],
+  ])(
+    'opens the popup at the place where the region is panned to (from %i)',
+    async (centreY, left, top) => {
+      wrapper = mountMap()
+      await nextTick()
+      const region = wrapper.findAll('path.region-path[role="button"]')[0]!
+      // Panzoom draws the new place later: the measured one stays the same
+      placeMap(wrapper, region.element, {
+        x: 300,
+        y: centreY - 30,
+        width: 40,
+        height: 60,
+      })
+      panzoomPan.mockImplementation(
+        (x: number, y: number, options?: { relative?: boolean }) => {
+          panState.x = (options?.relative ? panState.x : 0) + x
+          panState.y = (options?.relative ? panState.y : 0) + y
+        }
+      )
+      ;(wrapper.vm as unknown as { scale: number }).scale = 2
+      await nextTick()
+
+      await region.trigger('keydown', { key: 'Enter' })
+      const style = wrapper
+        .find('#fmi-warnings-region-tooltip-reference')
+        .attributes('style')
+      expect(style).toContain(`left: ${left}px`)
+      expect(style).toContain(`top: ${top}px`)
+    }
+  )
 
   it('opens the warnings of the focused region with Enter and closes them with Escape', async () => {
     wrapper = mountMap()

@@ -1336,11 +1336,15 @@ export default defineComponent({
     /**
      * Pans a zoomed map so that a region that is not entirely visible comes
      * to the middle of the visible part of the map, as far as the limits of
-     * panning allow
+     * panning allow. Returns how much the map moves on the screen: Panzoom
+     * moves it only in the next animation frame, so the place of the region
+     * measured before that is the old one.
      */
-    panRegionIntoView(region: SVGPathElement): void {
+    panRegionIntoView(region: SVGPathElement): PanCoords {
       const dayMapLarge = this.$refs.dayMapLarge as HTMLDivElement | undefined
-      if (!this.panzoom || !dayMapLarge || this.scale <= 1) return
+      if (!this.panzoom || !dayMapLarge || this.scale <= 1) {
+        return { x: 0, y: 0 }
+      }
       const view = dayMapLarge.getBoundingClientRect()
       const rect = region.getBoundingClientRect()
       if (
@@ -1349,15 +1353,21 @@ export default defineComponent({
         rect.top >= view.top &&
         rect.bottom <= view.bottom
       ) {
-        return
+        return { x: 0, y: 0 }
       }
       // Panzoom translates the map before scaling it, so a move on the
       // screen is the pan multiplied by the scale
       const dx = view.left + view.width / 2 - (rect.left + rect.width / 2)
       const dy = view.top + view.height / 2 - (rect.top + rect.height / 2)
       this.showTooltip = false
+      const before = this.panzoom.getPan()
       this.panzoom.pan(dx / this.scale, dy / this.scale, { relative: true })
       this.limitPan()
+      const after = this.panzoom.getPan()
+      return {
+        x: (after.x - before.x) * this.scale,
+        y: (after.y - before.y) * this.scale,
+      }
     },
     /**
      * Shows the warnings of a region in a popup. The popup is positioned at
@@ -1376,11 +1386,11 @@ export default defineComponent({
       if (fromKeyboard) {
         // The popup and its close button, which gets the focus, have to be
         // in the visible part of a zoomed map
-        this.panRegionIntoView(target)
+        const moved = this.panRegionIntoView(target)
         const rect = target.getBoundingClientRect()
         const view = dayMapLarge?.getBoundingClientRect()
-        clientX = rect.x + rect.width / 2
-        clientY = rect.y + rect.height / 2
+        clientX = rect.x + rect.width / 2 + moved.x
+        clientY = rect.y + rect.height / 2 + moved.y
         if (view) {
           clientX = Math.min(Math.max(clientX, view.left), view.right)
           clientY = Math.min(Math.max(clientY, view.top), view.bottom)
