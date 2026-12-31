@@ -51,26 +51,44 @@ function onToggle(): void {
 <style scoped lang="scss">
 @import '../scss/constants.scss';
 
+// The frame and the line below the heading are drawn on top of the content.
+// As ordinary borders they were sometimes hidden under the background of the
+// heading. See also Regions.vue.
 .collapsible-panel {
+  position: relative;
+  isolation: isolate;
   margin-left: 0;
   margin-right: 0;
   margin-bottom: 0.25rem;
   border-radius: 0;
+  &::after,
+  .panel-content::before {
+    content: '';
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+  &::after {
+    bottom: 0;
+  }
 }
 
-.light-theme.collapsible-panel {
+.light-theme.collapsible-panel::after {
   border: 0.5px solid $light-legend-background-color;
 }
 
-.dark-theme.collapsible-panel {
+.dark-theme.collapsible-panel::after {
   border: 0.5px solid $dark-legend-background-color;
 }
 
-.light-gray-theme.collapsible-panel {
+.light-gray-theme.collapsible-panel::after {
   border: 0.5px solid $light-gray-legend-background-color;
 }
 
-.dark-gray-theme.collapsible-panel {
+.dark-gray-theme.collapsible-panel::after {
   border: 0.5px solid $dark-gray-legend-background-color;
 }
 
@@ -221,32 +239,41 @@ button.panel-toggle {
   }
 }
 
-.panel-body {
-  overflow: hidden;
-}
-
 .panel-content {
+  position: relative;
   padding: 15px;
   border-radius: 0;
 }
 
 .light-theme .panel-content {
   background-color: $light-legend-container-background-color;
+}
+
+.light-theme .panel-content::before {
   border-top: 0.5px solid $light-legend-background-color;
 }
 
 .dark-theme .panel-content {
   background-color: $dark-legend-container-background-color;
+}
+
+.dark-theme .panel-content::before {
   border-top: 0.5px solid $dark-legend-background-color;
 }
 
 .light-gray-theme .panel-content {
   background-color: $light-gray-legend-container-background-color;
+}
+
+.light-gray-theme .panel-content::before {
   border-top: 0.5px solid $light-gray-legend-background-color;
 }
 
 .dark-gray-theme .panel-content {
   background-color: $dark-gray-legend-container-background-color;
+}
+
+.dark-gray-theme .panel-content::before {
   border-top: 0.5px solid $dark-gray-legend-background-color;
 }
 

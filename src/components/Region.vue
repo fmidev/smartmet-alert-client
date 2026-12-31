@@ -345,28 +345,51 @@ button {
   }
 }
 
+// The line is drawn on top of the content like the lines in Regions.vue
 .current-description {
+  position: relative;
   padding: 15px;
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
 }
 
 .light-theme .current-description {
-  border-top: 0.5px solid $light-description-border-color;
   background-color: $light-description-background-color;
 }
 
+.light-theme .current-description::before {
+  border-top: 0.5px solid $light-description-border-color;
+}
+
 .dark-theme .current-description {
-  border-top: 0.5px solid $dark-description-border-color;
   background-color: $dark-description-background-color;
 }
 
+.dark-theme .current-description::before {
+  border-top: 0.5px solid $dark-description-border-color;
+}
+
 .light-gray-theme .current-description {
-  border-top: 0.5px solid $light-gray-description-border-color;
   background-color: $light-gray-description-background-color;
 }
 
+.light-gray-theme .current-description::before {
+  border-top: 0.5px solid $light-gray-description-border-color;
+}
+
 .dark-gray-theme .current-description {
-  border-top: 0.5px solid $dark-gray-description-border-color;
   background-color: $dark-gray-description-background-color;
+}
+
+.dark-gray-theme .current-description::before {
+  border-top: 0.5px solid $dark-gray-description-border-color;
 }
 
 div.current-description-table {
